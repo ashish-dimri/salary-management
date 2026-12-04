@@ -10,4 +10,8 @@ class Country < ApplicationRecord
   validates :currency_code, presence: true, format: { with: /\A[A-Z]{3}\z/ }
   validates :usd_rate, presence: true, numericality: { greater_than: 0 }
   validates :rate_as_of, presence: true
+
+  def to_usd(amount)
+    (amount * usd_rate).round(2)
+  end
 end
