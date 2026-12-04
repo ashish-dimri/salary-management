@@ -1,12 +1,19 @@
 import { screen } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import App from './App'
 import { renderWithProviders } from './test/render'
+import { server } from './test/server'
 
-describe('App', () => {
-  it('renders the application title', () => {
-    renderWithProviders(<App />)
+const signedOut = () =>
+  server.use(http.get('*/api/v1/session', () => HttpResponse.json({ error: 'Not signed in' }, { status: 401 })))
 
-    expect(screen.getByRole('heading', { name: 'Salary Management' })).toBeInTheDocument()
+describe('App authentication', () => {
+  it('sends a signed-out visitor to the sign-in page', async () => {
+    signedOut()
+
+    renderWithProviders(<App />, { route: '/employees' })
+
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   })
 })
