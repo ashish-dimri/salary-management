@@ -11,5 +11,9 @@ RSpec.describe Employee do
         expect(build(:employee, attribute => nil)).not_to be_valid
       end
     end
+
+    it "requires a well-formed email" do
+      expect(build(:employee, email: "not-an-email")).not_to be_valid
+    end
   end
 end
