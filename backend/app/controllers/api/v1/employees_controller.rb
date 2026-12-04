@@ -10,7 +10,15 @@ module Api
         }
       end
 
+      def show
+        render json: { data: EmployeeSerializer.new(find_employee).as_json }
+      end
+
       private
+
+      def find_employee
+        Employee.includes(:country).find(params[:id])
+      end
 
       def search_params
         params.permit(:q, :country, :department, :job_title, :sort, :direction, :page, :per_page)
