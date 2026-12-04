@@ -4,13 +4,14 @@ module Insights
   class EmployeeSummary
     MONEY = %i[avg_salary median_salary min_salary max_salary].freeze
 
+    # Takes the same filter and search parameters as the employee list.
     def initialize(params = {})
       @params = params
     end
 
     def call
       expression = Sql::USD_SALARY
-      values = Employee.joins(:country).pick(
+      values = EmployeeSearch.new(@params).scope.pick(
         Arel.sql("COUNT(*)"),
         Arel.sql("AVG(#{expression})"),
         Arel.sql(Sql.median(expression)),
