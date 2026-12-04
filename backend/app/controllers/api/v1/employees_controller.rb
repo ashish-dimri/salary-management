@@ -15,9 +15,13 @@ module Api
       end
 
       def create
-        employee = Employee.create!(employee_params)
+        employee = Employee.new(employee_params)
 
-        render json: { data: EmployeeSerializer.new(employee).as_json }, status: :created
+        if employee.save
+          render json: { data: EmployeeSerializer.new(employee).as_json }, status: :created
+        else
+          render_validation_errors(employee)
+        end
       end
 
       private
