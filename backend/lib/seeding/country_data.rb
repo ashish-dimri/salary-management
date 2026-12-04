@@ -1,0 +1,59 @@
+module Seeding
+  # Reference data for demo seeding. Exchange rates are fixed, illustrative
+  # values as of RATE_AS_OF; live rates are out of scope (see docs/requirements.md).
+  module CountryData
+    RATE_AS_OF = Date.new(2026, 1, 1)
+
+    COUNTRIES = [
+      { code: "US", name: "United States",  currency_code: "USD", usd_rate: "1.0" },
+      { code: "IN", name: "India",          currency_code: "INR", usd_rate: "0.012" },
+      { code: "GB", name: "United Kingdom", currency_code: "GBP", usd_rate: "1.27" },
+      { code: "DE", name: "Germany",        currency_code: "EUR", usd_rate: "1.08" },
+      { code: "CA", name: "Canada",         currency_code: "CAD", usd_rate: "0.74" },
+      { code: "FR", name: "France",         currency_code: "EUR", usd_rate: "1.08" },
+      { code: "AU", name: "Australia",      currency_code: "AUD", usd_rate: "0.66" },
+      { code: "SG", name: "Singapore",      currency_code: "SGD", usd_rate: "0.74" },
+      { code: "JP", name: "Japan",          currency_code: "JPY", usd_rate: "0.0067" },
+      { code: "BR", name: "Brazil",         currency_code: "BRL", usd_rate: "0.18" }
+    ].map { |attrs| attrs.merge(usd_rate: BigDecimal(attrs[:usd_rate]), rate_as_of: RATE_AS_OF) }.freeze
+
+    # US-market annual base salary range per role.
+    JOB_TITLES = {
+      "Software Engineer"        => { department: "Engineering",      min_usd: 100_000, max_usd: 160_000 },
+      "Senior Software Engineer" => { department: "Engineering",      min_usd: 140_000, max_usd: 200_000 },
+      "Engineering Manager"      => { department: "Engineering",      min_usd: 170_000, max_usd: 240_000 },
+      "QA Engineer"              => { department: "Engineering",      min_usd: 80_000,  max_usd: 120_000 },
+      "DevOps Engineer"          => { department: "Engineering",      min_usd: 110_000, max_usd: 170_000 },
+      "Product Manager"          => { department: "Product",          min_usd: 120_000, max_usd: 180_000 },
+      "Product Designer"         => { department: "Product",          min_usd: 95_000,  max_usd: 150_000 },
+      "Data Analyst"             => { department: "Data",             min_usd: 75_000,  max_usd: 115_000 },
+      "Data Scientist"           => { department: "Data",             min_usd: 115_000, max_usd: 175_000 },
+      "Sales Representative"     => { department: "Sales",            min_usd: 55_000,  max_usd: 90_000 },
+      "Account Executive"        => { department: "Sales",            min_usd: 80_000,  max_usd: 140_000 },
+      "Sales Manager"            => { department: "Sales",            min_usd: 110_000, max_usd: 170_000 },
+      "Marketing Specialist"     => { department: "Marketing",        min_usd: 60_000,  max_usd: 95_000 },
+      "Marketing Manager"        => { department: "Marketing",        min_usd: 100_000, max_usd: 150_000 },
+      "Accountant"               => { department: "Finance",          min_usd: 60_000,  max_usd: 95_000 },
+      "Financial Analyst"        => { department: "Finance",          min_usd: 75_000,  max_usd: 115_000 },
+      "HR Generalist"            => { department: "Human Resources",  min_usd: 60_000,  max_usd: 90_000 },
+      "Recruiter"                => { department: "Human Resources",  min_usd: 60_000,  max_usd: 100_000 },
+      "Support Specialist"       => { department: "Customer Support", min_usd: 40_000,  max_usd: 65_000 },
+      "Support Team Lead"        => { department: "Customer Support", min_usd: 60_000,  max_usd: 90_000 },
+      "Operations Manager"       => { department: "Operations",       min_usd: 85_000,  max_usd: 130_000 }
+    }.freeze
+
+    FIRST_NAMES = %w[
+      Aarav Aisha Akira Alejandro Amara Ananya Arjun Ben Camille Carlos Chloe Daniel
+      Diya Elena Emma Ethan Fatima Felix Grace Hana Hiroshi Isabella Ivan James Jia
+      Kavya Liam Lucas Maya Mei Mohammed Nadia Noah Olivia Priya Rafael Rohan Sakura
+      Sara Sofia Thomas Wei Yuki Zara
+    ].freeze
+
+    LAST_NAMES = %w[
+      Anderson Bauer Brown Chen Costa Dubois Fernandes Fischer Garcia Gupta Ito Iyer
+      Johnson Kapoor Kim Kumar Lee Lopez Martin Meyer Miller Moreau Nair Nguyen Patel
+      Reddy Rossi Sato Schmidt Silva Singh Smith Suzuki Tan Taylor Thompson Wang
+      Williams Wilson Wong
+    ].freeze
+  end
+end
