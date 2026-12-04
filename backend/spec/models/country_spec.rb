@@ -32,6 +32,10 @@ RSpec.describe Country do
       expect(build(:country, usd_rate: 0)).not_to be_valid
       expect(build(:country, usd_rate: -1)).not_to be_valid
     end
+
+    it "requires the date the rate applies from" do
+      expect(build(:country, rate_as_of: nil)).not_to be_valid
+    end
   end
 
   describe "database constraints" do
