@@ -1,8 +1,10 @@
-import { Autocomplete, Button, Group, NumberInput, Paper, Select, Stack, TextInput, Title } from '@mantine/core'
+import { Autocomplete, Button, Center, Group, Loader, NumberInput, Paper, Select, Stack, TextInput, Title } from '@mantine/core'
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { useLookups } from '../api/lookups'
+import type { Employee } from '../api/types'
+import { useEmployee } from './api'
 import { useSaveEmployee, type EmployeeInput } from './employeeMutations'
 
 const emptyEmployee: EmployeeInput = {
@@ -15,11 +17,32 @@ const emptyEmployee: EmployeeInput = {
   hire_date: '',
 }
 
+// Add (/employees/new) and edit (/employees/:id/edit) share one form.
 export function EmployeeFormPage() {
+  const { id } = useParams()
+  const { data: existing, isPending } = useEmployee(id)
+
+  if (id && isPending) {
+    return (
+      <Center py="xl">
+        <Loader />
+      </Center>
+    )
+  }
+
+  return <EmployeeForm id={id} existing={existing} />
+}
+
+function toInput(employee: Employee): EmployeeInput {
+  const { full_name, email, job_title, department, country_code, salary, hire_date } = employee
+  return { full_name, email, job_title, department, country_code, salary, hire_date }
+}
+
+function EmployeeForm({ id, existing }: { id?: string; existing?: Employee }) {
   const navigate = useNavigate()
   const { data: lookups } = useLookups()
-  const save = useSaveEmployee()
-  const [employee, setEmployee] = useState<EmployeeInput>(emptyEmployee)
+  const save = useSaveEmployee(id)
+  const [employee, setEmployee] = useState<EmployeeInput>(existing ? toInput(existing) : emptyEmployee)
 
   const set = <K extends keyof EmployeeInput>(field: K, value: EmployeeInput[K]) =>
     setEmployee((current) => ({ ...current, [field]: value }))
@@ -35,7 +58,7 @@ export function EmployeeFormPage() {
 
   return (
     <Stack maw={560}>
-      <Title order={2}>Add employee</Title>
+      <Title order={2}>{existing ? `Edit ${existing.full_name}` : 'Add employee'}</Title>
       <Paper withBorder p="lg" radius="md">
         <form onSubmit={handleSubmit}>
           <Stack>
