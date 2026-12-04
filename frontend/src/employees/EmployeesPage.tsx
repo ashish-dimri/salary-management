@@ -1,7 +1,7 @@
-import { Group, Pagination, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core'
+import { Anchor, Button, Group, Pagination, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useLookups } from '../api/lookups'
 import { formatMoney } from '../lib/format'
 import { useEmployees } from './api'
@@ -44,7 +44,12 @@ export function EmployeesPage() {
     <Stack>
       <Group justify="space-between">
         <Title order={2}>Employees</Title>
-        <Text c="dimmed">{total.toLocaleString('en-US')} employees</Text>
+        <Group>
+          <Text c="dimmed">{total.toLocaleString('en-US')} employees</Text>
+          <Button component={Link} to="/employees/new">
+            Add employee
+          </Button>
+        </Group>
       </Group>
       <Group align="end">
         <TextInput
@@ -108,9 +113,15 @@ export function EmployeesPage() {
             {data?.data.map((employee) => (
               <Table.Tr key={employee.id}>
                 <Table.Td>
-                  <Text size="sm" fw={500}>
+                  <Anchor
+                    component={Link}
+                    to={`/employees/${employee.id}/edit`}
+                    size="sm"
+                    fw={500}
+                    aria-label={`Edit ${employee.full_name}`}
+                  >
                     {employee.full_name}
-                  </Text>
+                  </Anchor>
                   <Text size="xs" c="dimmed">
                     {employee.email}
                   </Text>
