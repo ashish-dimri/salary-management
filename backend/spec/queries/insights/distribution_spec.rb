@@ -46,4 +46,12 @@ RSpec.describe Insights::Distribution do
       expect(result[:bands].sum { |b| b[:headcount] }).to eq(2)
     end
   end
+
+  context "when everyone earns the same" do
+    before { 3.times { create(:employee, country: usa, salary: 50_000) } }
+
+    it "returns a single band holding everyone" do
+      expect(described_class.new.call[:bands]).to eq([ { min: 50_000.0, max: 50_000.0, headcount: 3 } ])
+    end
+  end
 end
