@@ -11,14 +11,14 @@ module Api
       end
 
       def show
-        render json: { data: EmployeeSerializer.new(find_employee).as_json }
+        render_employee(find_employee)
       end
 
       def create
         employee = Employee.new(employee_params)
 
         if employee.save
-          render json: { data: EmployeeSerializer.new(employee).as_json }, status: :created
+          render_employee(employee, status: :created)
         else
           render_validation_errors(employee)
         end
@@ -28,7 +28,7 @@ module Api
         employee = find_employee
 
         if employee.update(employee_params)
-          render json: { data: EmployeeSerializer.new(employee).as_json }
+          render_employee(employee)
         else
           render_validation_errors(employee)
         end
@@ -38,6 +38,10 @@ module Api
 
       def employee_params
         params.expect(employee: %i[full_name email job_title department country_code salary hire_date])
+      end
+
+      def render_employee(employee, status: :ok)
+        render json: { data: EmployeeSerializer.new(employee).as_json }, status: status
       end
 
       def find_employee
