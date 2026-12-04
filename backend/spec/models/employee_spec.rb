@@ -15,5 +15,11 @@ RSpec.describe Employee do
     it "requires a well-formed email" do
       expect(build(:employee, email: "not-an-email")).not_to be_valid
     end
+
+    it "requires a unique email regardless of case" do
+      create(:employee, email: "asha@acme.test")
+
+      expect(build(:employee, email: "ASHA@acme.test")).not_to be_valid
+    end
   end
 end
