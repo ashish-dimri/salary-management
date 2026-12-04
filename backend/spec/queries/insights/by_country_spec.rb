@@ -29,4 +29,11 @@ RSpec.describe Insights::ByCountry do
       avg_salary: 2_000_000.0, median_salary: 2_000_000.0
     )
   end
+
+  it "reports the same statistics in USD for cross-country comparison" do
+    expect(india_row).to include(
+      min_salary_usd: 18_000.0, max_salary_usd: 30_000.0,
+      avg_salary_usd: 24_000.0, median_salary_usd: 24_000.0
+    )
+  end
 end
