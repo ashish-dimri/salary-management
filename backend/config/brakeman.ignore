@@ -1,0 +1,49 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "2528ff0112733cee990a7692d5e9c7f579242cfb80c78add3eac4fce496e09c4",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/queries/insights/employee_summary.rb",
+      "line": 18,
+      "code": "Arel.sql(\"MIN(#{expression})\")",
+      "note": "False positive: expression is Insights::Sql::LOCAL_SALARY or USD_SALARY, a constant chosen by whether a country was given; no request data reaches the SQL. Filters are applied by EmployeeSearch with bound parameters."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "883a47a999d78693849b0d31142bb75eee28920149b3bb9265266cfbfe647a16",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/queries/insights/employee_summary.rb",
+      "line": 19,
+      "code": "Arel.sql(\"MAX(#{expression})\")",
+      "note": "False positive: expression is Insights::Sql::LOCAL_SALARY or USD_SALARY, a constant chosen by whether a country was given; no request data reaches the SQL. Filters are applied by EmployeeSearch with bound parameters."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "9903812a99aa12b7a8fb017bc721e78257d28f3d3d63287caf29ab034c76d642",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/queries/insights/employee_summary.rb",
+      "line": 16,
+      "code": "Arel.sql(\"AVG(#{expression})\")",
+      "note": "False positive: expression is Insights::Sql::LOCAL_SALARY or USD_SALARY, a constant chosen by whether a country was given; no request data reaches the SQL. Filters are applied by EmployeeSearch with bound parameters."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "d00b7b26979b3e403baa04bb2f6010ab13d5f40750dedb7729e1e3618428228f",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/queries/insights/distribution.rb",
+      "line": 14,
+      "code": "Arel.sql(\"MIN(#{expression})\")",
+      "note": "False positive: expression is Insights::Sql::LOCAL_SALARY or USD_SALARY, a constant chosen by whether a country was given; no request data reaches the SQL. The country code itself goes through Country.find and the bounds through sanitize_sql_array."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}
