@@ -53,5 +53,12 @@ RSpec.describe "Employees API", type: :request do
       expect(response).to have_http_status(:ok)
       expect(json["data"]["email"]).to eq("asha@acme.test")
     end
+
+    it "returns a JSON 404 for an unknown employee" do
+      get "/api/v1/employees/0"
+
+      expect(response).to have_http_status(:not_found)
+      expect(json["error"]).to eq("Not found")
+    end
   end
 end
