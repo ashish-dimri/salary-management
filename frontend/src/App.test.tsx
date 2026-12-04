@@ -55,4 +55,21 @@ describe('Signing in', () => {
 
     expect(await screen.findByRole('heading', { name: 'Employees' })).toBeInTheDocument()
   })
+
+  it('shows the error for invalid credentials', async () => {
+    signedOut()
+    server.use(
+      http.post('*/api/v1/session', () =>
+        HttpResponse.json({ error: 'Invalid email or password' }, { status: 401 }),
+      ),
+    )
+    const user = userEvent.setup()
+
+    renderWithProviders(<App />, { route: '/sign-in' })
+    await user.type(await screen.findByLabelText('Email'), 'hr@acme.test')
+    await user.type(screen.getByLabelText('Password'), 'wrong')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password')
+  })
 })
