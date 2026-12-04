@@ -131,5 +131,11 @@ RSpec.describe "Employees API", type: :request do
 
       expect(response).to have_http_status(:no_content)
     end
+
+    it "returns 404 for an unknown employee" do
+      delete "/api/v1/employees/0"
+
+      expect(response).to have_http_status(:not_found)
+    end
   end
 end
