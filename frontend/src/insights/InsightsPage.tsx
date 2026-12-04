@@ -1,10 +1,12 @@
 import { SimpleGrid, Stack, Title } from '@mantine/core'
 import { formatMoney } from '../lib/format'
-import { useOverview } from './api'
+import { useCountryStats, useOverview } from './api'
+import { CountryTable } from './CountryTable'
 import { StatCard } from './StatCard'
 
 export function InsightsPage() {
   const { data: overview } = useOverview()
+  const { data: countries } = useCountryStats()
 
   return (
     <Stack>
@@ -19,6 +21,8 @@ export function InsightsPage() {
           />
         </SimpleGrid>
       )}
+      <Title order={3}>By country</Title>
+      {countries && <CountryTable countries={countries} />}
     </Stack>
   )
 }
