@@ -40,9 +40,13 @@ module Seeding
     end
 
     # A US-market salary for the role, scaled to the country's pay level and
-    # converted to local currency, rounded to the nearest 100.
+    # converted to local currency, rounded to the nearest 100. Averaging two
+    # uniform draws clusters salaries mid-range, closer to real pay bands
+    # than a flat spread.
     def local_salary(role, country)
-      usd = random.rand(role[:min_usd]..role[:max_usd]) * CountryData::PAY_MULTIPLIERS.fetch(country.code)
+      position = (random.rand + random.rand) / 2
+      usd = role[:min_usd] + (role[:max_usd] - role[:min_usd]) * position
+      usd *= CountryData::PAY_MULTIPLIERS.fetch(country.code)
 
       (BigDecimal(usd.to_s) / country.usd_rate).round(-2)
     end
