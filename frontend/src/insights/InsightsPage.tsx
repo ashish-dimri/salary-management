@@ -1,4 +1,4 @@
-import { Group, Select, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Drawer, Group, Select, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useLookups } from '../api/lookups'
@@ -62,12 +62,18 @@ export function InsightsPage() {
       {countries && (
         <CountryTable countries={countries} onSelect={(code) => setSearchParams({ country: code })} />
       )}
-      {selectedCountry && jobTitles && (
-        <>
-          <Title order={3}>Job titles in {selectedCountry.country_name}</Title>
-          <JobTitleTable breakdown={jobTitles} />
-        </>
-      )}
+      {/* A drawer rather than a section below the table, so the breakdown
+          appears where the HR Manager is looking when they click a country. */}
+      <Drawer
+        opened={selectedCode !== null}
+        onClose={() => setSearchParams({})}
+        position="right"
+        size="xl"
+        title={selectedCountry && `Job titles in ${selectedCountry.country_name}`}
+        closeButtonProps={{ 'aria-label': 'Close' }}
+      >
+        {jobTitles && <JobTitleTable breakdown={jobTitles} />}
+      </Drawer>
       <Title order={3}>By department</Title>
       {departments && <DepartmentTable departments={departments} />}
     </Stack>
