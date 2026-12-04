@@ -52,6 +52,18 @@ RSpec.describe Seeding::EmployeeGenerator do
     expect(counts.fetch("Software Engineer")).to be > 3 * counts.fetch("Engineering Manager", 0)
   end
 
+  it "pays in local currency at each country's pay level" do
+    by_code = countries.index_by(&:code)
+
+    generate(1_000).each do |attrs|
+      role = Seeding::CountryData::JOB_TITLES.fetch(attrs[:job_title])
+      multiplier = Seeding::CountryData::PAY_MULTIPLIERS.fetch(attrs[:country_code])
+      usd = attrs[:salary] * by_code.fetch(attrs[:country_code]).usd_rate
+
+      expect(usd).to be_between(role[:min_usd] * multiplier * 0.98, role[:max_usd] * multiplier * 1.02)
+    end
+  end
+
   it "never hires anyone after today" do
     expect(generate(1_000).map { |attrs| attrs[:hire_date] }.max).to be <= today
   end
