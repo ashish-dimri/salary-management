@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { renderWithProviders } from '../test/render'
 import { server } from '../test/server'
 import { EmployeesPage } from './EmployeesPage'
@@ -31,7 +31,20 @@ function serveEmployees(employees = [asha], total = employees.length) {
   return requests
 }
 
+const lookups = {
+  countries: [
+    { code: 'IN', name: 'India', currency_code: 'INR', usd_rate: 0.012, rate_as_of: '2026-01-01' },
+    { code: 'US', name: 'United States', currency_code: 'USD', usd_rate: 1, rate_as_of: '2026-01-01' },
+  ],
+  departments: ['Engineering', 'Finance'],
+  job_titles: ['Accountant', 'Software Engineer'],
+}
+
 describe('EmployeesPage', () => {
+  beforeEach(() => {
+    server.use(http.get('*/api/v1/lookups', () => HttpResponse.json({ data: lookups })))
+  })
+
   it('lists employees with salary in local currency and USD', async () => {
     serveEmployees()
 
@@ -66,5 +79,20 @@ describe('EmployeesPage', () => {
 
     await waitFor(() => expect(requests.at(-1)?.get('q')).toBe('asha'))
     expect(requests.at(-1)?.get('page')).toBeNull()
+  })
+
+  it.each([
+    ['Country', 'India', 'country', 'IN'],
+    ['Department', 'Finance', 'department', 'Finance'],
+    ['Job title', 'Accountant', 'job_title', 'Accountant'],
+  ])('filters by %s', async (label, option, param, value) => {
+    const requests = serveEmployees()
+    const user = userEvent.setup()
+
+    renderWithProviders(<EmployeesPage />, { route: '/employees' })
+    await user.click(await screen.findByRole('combobox', { name: label }))
+    await user.click(await screen.findByRole('option', { name: option }))
+
+    await waitFor(() => expect(requests.at(-1)?.get(param)).toBe(value))
   })
 })
