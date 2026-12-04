@@ -26,16 +26,25 @@ module Seeding
       last = CountryData::LAST_NAMES.sample(random: random)
       job_title = weighted_pick(title_weights)
       role = CountryData::JOB_TITLES.fetch(job_title)
+      country = countries.fetch(weighted_pick(country_weights))
 
       {
         full_name: "#{first} #{last}",
         email: "#{first}.#{last}.#{index + 1}@acme.example".downcase,
         job_title: job_title,
         department: role[:department],
-        country_code: weighted_pick(country_weights),
-        salary: random.rand(role[:min_usd]..role[:max_usd]),
+        country_code: country.code,
+        salary: local_salary(role, country),
         hire_date: today - random.rand(0..MAX_TENURE_DAYS)
       }
+    end
+
+    # A US-market salary for the role, scaled to the country's pay level and
+    # converted to local currency, rounded to the nearest 100.
+    def local_salary(role, country)
+      usd = random.rand(role[:min_usd]..role[:max_usd]) * CountryData::PAY_MULTIPLIERS.fetch(country.code)
+
+      (BigDecimal(usd.to_s) / country.usd_rate).round(-2)
     end
 
     # Picks a key in proportion to its weight.

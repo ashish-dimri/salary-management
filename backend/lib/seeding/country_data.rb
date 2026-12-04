@@ -23,6 +23,12 @@ module Seeding
       "FR" => 5, "AU" => 5, "SG" => 5, "JP" => 5, "BR" => 5
     }.freeze
 
+    # Local pay level relative to the US market for the same role.
+    PAY_MULTIPLIERS = {
+      "US" => 1.0, "IN" => 0.25, "GB" => 0.75, "DE" => 0.8, "CA" => 0.8,
+      "FR" => 0.7, "AU" => 0.8, "SG" => 0.75, "JP" => 0.6, "BR" => 0.3
+    }.freeze
+
     # US-market annual base salary range per role, and how common the role is.
     JOB_TITLES = {
       "Software Engineer"        => { department: "Engineering",      min_usd: 100_000, max_usd: 160_000, weight: 20 },
