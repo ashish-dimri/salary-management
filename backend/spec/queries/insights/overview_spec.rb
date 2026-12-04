@@ -22,4 +22,10 @@ RSpec.describe Insights::Overview do
       expect(described_class.new.call[:median_salary_usd]).to eq(90_000.0)
     end
   end
+
+  context "with no employees" do
+    it "reports zero headcount and payroll, and no median" do
+      expect(described_class.new.call).to eq(headcount: 0, total_payroll_usd: 0.0, median_salary_usd: nil)
+    end
+  end
 end
