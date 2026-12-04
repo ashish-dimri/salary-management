@@ -122,4 +122,14 @@ RSpec.describe "Employees API", type: :request do
       expect(asha.reload.salary).to eq(2_500_000)
     end
   end
+
+  describe "DELETE /api/v1/employees/:id" do
+    it "removes the employee" do
+      expect {
+        delete "/api/v1/employees/#{asha.id}"
+      }.to change(Employee, :count).by(-1)
+
+      expect(response).to have_http_status(:no_content)
+    end
+  end
 end
