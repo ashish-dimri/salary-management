@@ -21,7 +21,7 @@ Replace ACME's spreadsheet-based salary tracking with a web application that let
 - **By job title within a country:** headcount and min / average / max salary, to compare like with like.
 - **By department:** headcount and payroll cost (USD).
 - **Salary distribution:** employee count per salary band (USD), for the whole organisation and per country.
-- **Pay for any group:** average, median and range for any mix of country, department and job title, on the Insights page (with a link to the employees behind the numbers) and above the filtered employee list. In local currency for one country, USD otherwise. *Added during the build:* walking through the app showed that a question like "average Engineering salary in the US" had no direct answer from the fixed breakdowns above.
+- **Pay for any group:** average, median and range for any mix of country, department and job title, on the Insights page, with a link to the employees behind the numbers. In local currency for one country, USD otherwise. *Added during the build:* walking through the app showed that a question like "average Engineering salary in the US" had no direct answer from the fixed breakdowns above.
 
 **3. Supporting**
 - Multi-currency: salaries are stored in local currency and converted to USD using a fixed exchange-rate table for cross-country comparison.
