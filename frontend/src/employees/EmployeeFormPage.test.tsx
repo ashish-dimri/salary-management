@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { Route, Routes } from 'react-router'
@@ -138,5 +138,26 @@ describe('EmployeeFormPage editing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Employee list' })).toBeInTheDocument()
     expect(patched).toMatchObject({ employee: { full_name: 'Asha Rao', salary: 2800000 } })
+  })
+
+  it('deletes the employee after confirmation', async () => {
+    let deleted = false
+    server.use(
+      http.delete('*/api/v1/employees/7', () => {
+        deleted = true
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const user = userEvent.setup()
+
+    renderForm('/employees/7/edit')
+    await user.click(await screen.findByRole('button', { name: 'Delete employee' }))
+    expect(deleted).toBe(false)
+
+    const dialog = await screen.findByRole('dialog', { name: 'Delete Asha Rao?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
+
+    expect(await screen.findByRole('heading', { name: 'Employee list' })).toBeInTheDocument()
+    expect(deleted).toBe(true)
   })
 })
