@@ -64,4 +64,13 @@ RSpec.describe Employee do
       expect(employee.department).to eq("Engineering")
     end
   end
+
+  describe "#salary_in_usd" do
+    it "converts the local salary using the country's fixed rate" do
+      country = build(:country, usd_rate: BigDecimal("0.012"))
+      employee = build(:employee, country: country, salary: BigDecimal("2500000"))
+
+      expect(employee.salary_in_usd).to eq(BigDecimal("30000.00"))
+    end
+  end
 end
