@@ -58,6 +58,15 @@ describe('EmployeesPage', () => {
     expect(within(row).getByText('$30,000')).toBeInTheDocument()
   })
 
+  it('links to adding an employee and to editing each one', async () => {
+    serveEmployees()
+
+    renderWithProviders(<EmployeesPage />, { route: '/employees' })
+
+    expect(await screen.findByRole('link', { name: 'Add employee' })).toHaveAttribute('href', '/employees/new')
+    expect(await screen.findByRole('link', { name: 'Edit Asha Rao' })).toHaveAttribute('href', '/employees/1/edit')
+  })
+
   it('says so when no employees match', async () => {
     serveEmployees([])
 
