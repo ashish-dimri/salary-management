@@ -1,0 +1,30 @@
+require "rails_helper"
+
+RSpec.describe Seeding::EmployeeGenerator do
+  let(:countries) { Seeding::CountryData::COUNTRIES.map { |attrs| Country.new(attrs) } }
+  let(:today) { Date.new(2026, 12, 1) }
+
+  def generate(count, seed: 42)
+    described_class.new(countries: countries, seed: seed, today: today).generate(count)
+  end
+
+  it "generates the requested number of employees" do
+    expect(generate(500).size).to eq(500)
+  end
+
+  it "produces records that pass Employee validations" do
+    by_code = countries.index_by(&:code)
+
+    generate(300).each do |attrs|
+      employee = Employee.new(attrs.except(:country_code).merge(country: by_code.fetch(attrs[:country_code])))
+      employee.validate
+      messages = employee.errors.full_messages - [ "Email has already been taken" ]
+
+      expect(messages).to be_empty, "#{attrs.inspect}: #{messages.join(', ')}"
+    end
+  end
+
+  it "never hires anyone after today" do
+    expect(generate(1_000).map { |attrs| attrs[:hire_date] }.max).to be <= today
+  end
+end
