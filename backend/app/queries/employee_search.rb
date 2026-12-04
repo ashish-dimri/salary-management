@@ -1,6 +1,7 @@
 # Finds employees for the HR list view. All work happens in the database.
 class EmployeeSearch
   DEFAULT_PER_PAGE = 25
+  MAX_PER_PAGE = 100
 
   # Request parameter => column it filters on with an exact match.
   FILTERS = { country: :country_code, department: :department, job_title: :job_title }.freeze
@@ -52,7 +53,9 @@ class EmployeeSearch
 
   def per_page
     requested = params[:per_page].to_i
-    requested < 1 ? DEFAULT_PER_PAGE : requested
+    return DEFAULT_PER_PAGE if requested < 1
+
+    [ requested, MAX_PER_PAGE ].min
   end
 
   def apply_filters(scope)
