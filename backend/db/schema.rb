@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_091652) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_091859) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -35,6 +35,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_091652) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index "lower((email)::text)", name: "index_employees_on_lower_email", unique: true
+    t.index ["country_code", "job_title"], name: "index_employees_on_country_code_and_job_title"
+    t.index ["country_code"], name: "index_employees_on_country_code"
+    t.index ["department"], name: "index_employees_on_department"
+    t.index ["full_name"], name: "index_employees_on_full_name"
     t.check_constraint "salary > 0::numeric", name: "employees_salary_positive"
   end
 
