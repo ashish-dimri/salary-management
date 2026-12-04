@@ -1,0 +1,11 @@
+.git
+.github
+**/node_modules
+frontend/dist
+backend/log/*
+backend/tmp/*
+backend/spa
+backend/public/assets
+backend/config/master.key
+**/.env*
+docs

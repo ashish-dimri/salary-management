@@ -1,0 +1,11 @@
+#!/bin/bash -e
+
+# Before starting the server: apply migrations, then seed. Seeding is
+# idempotent (employees only go into an empty table; the HR login is
+# created or its password updated from HR_EMAIL / HR_PASSWORD).
+if [ "$1" == "bin/rails" ] && [ "$2" == "server" ]; then
+  bin/rails db:prepare
+  bin/rails db:seed
+fi
+
+exec "$@"

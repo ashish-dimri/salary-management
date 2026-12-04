@@ -1,0 +1,18 @@
+# Render Blueprint: one Docker web service. The database is hosted on Neon
+# (free Postgres), so DATABASE_URL is entered in the Render dashboard.
+services:
+  - type: web
+    name: salary-management
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: HR_EMAIL
+        sync: false
+      - key: HR_PASSWORD
+        sync: false
