@@ -1,7 +1,8 @@
-import { Group, Select, SimpleGrid, Stack, Title } from '@mantine/core'
+import { Group, Select, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { formatMoney } from '../lib/format'
+import { useLookups } from '../api/lookups'
+import { formatDate, formatMoney } from '../lib/format'
 import { useCountryJobTitles, useCountryStats, useDepartmentStats, useDistribution, useOverview } from './api'
 import { CountryTable } from './CountryTable'
 import { DepartmentTable } from './DepartmentTable'
@@ -11,6 +12,8 @@ import { StatCard } from './StatCard'
 
 export function InsightsPage() {
   const { data: overview } = useOverview()
+  const { data: lookups } = useLookups()
+  const ratesAsOf = lookups?.countries.map((country) => country.rate_as_of).sort().at(-1)
   const { data: countries } = useCountryStats()
   const { data: departments } = useDepartmentStats()
   const [distributionCountry, setDistributionCountry] = useState<string | null>(null)
@@ -24,7 +27,14 @@ export function InsightsPage() {
 
   return (
     <Stack>
-      <Title order={2}>Insights</Title>
+      <div>
+        <Title order={2}>Insights</Title>
+        {ratesAsOf && (
+          <Text size="sm" c="dimmed">
+            USD figures use fixed exchange rates as of {formatDate(ratesAsOf)}.
+          </Text>
+        )}
+      </div>
       {overview && (
         <SimpleGrid cols={{ base: 1, sm: 3 }}>
           <StatCard label="Headcount" value={overview.headcount.toLocaleString('en-US')} />
