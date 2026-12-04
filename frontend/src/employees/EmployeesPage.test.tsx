@@ -96,6 +96,22 @@ describe('EmployeesPage', () => {
     await waitFor(() => expect(requests.at(-1)?.get(param)).toBe(value))
   })
 
+  it('sorts by name, job title, department and country', async () => {
+    const requests = serveEmployees()
+    const user = userEvent.setup()
+
+    renderWithProviders(<EmployeesPage />, { route: '/employees' })
+    for (const [header, column] of [
+      ['Name', 'full_name'],
+      ['Job title', 'job_title'],
+      ['Department', 'department'],
+      ['Country', 'country'],
+    ]) {
+      await user.click(await screen.findByRole('button', { name: header }))
+      await waitFor(() => expect(requests.at(-1)?.get('sort')).toBe(column))
+    }
+  })
+
   it('sorts by USD salary, toggling direction', async () => {
     const requests = serveEmployees()
     const user = userEvent.setup()
