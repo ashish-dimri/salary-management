@@ -7,4 +7,5 @@ class Country < ApplicationRecord
   validates :name, presence: true
   validates :currency_code, presence: true, format: { with: /\A[A-Z]{3}\z/ }
   validates :usd_rate, presence: true, numericality: { greater_than: 0 }
+  validates :rate_as_of, presence: true
 end
