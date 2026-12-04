@@ -18,4 +18,8 @@ RSpec.describe Insights::ByDepartment do
       { department: "Finance", headcount: 1, payroll_usd: 90_000.0 }
     ])
   end
+
+  it "reports the average salary in USD per department" do
+    expect(rows.first[:avg_salary_usd]).to eq(90_000.0)
+  end
 end
