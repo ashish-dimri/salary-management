@@ -31,4 +31,10 @@ RSpec.describe EmployeeSearch do
       expect(result.per_page).to eq(25)
     end
   end
+
+  describe "text search" do
+    it "matches part of the name, ignoring case" do
+      expect(search(q: "smi").records).to eq([ bob ])
+    end
+  end
 end
