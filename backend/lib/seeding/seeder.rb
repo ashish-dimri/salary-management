@@ -1,5 +1,8 @@
 module Seeding
   # Loads reference countries and demo employees into the database.
+  #
+  # Idempotent: countries are upserted, and employees are generated only into
+  # an empty table, never on top of real data.
   class Seeder
     def initialize(employee_count:, seed: 42, today: Date.current)
       @employee_count = employee_count
@@ -11,7 +14,7 @@ module Seeding
 
     def call
       Country.upsert_all(CountryData::COUNTRIES, unique_by: :code)
-      seed_employees
+      seed_employees if Employee.none?
     end
 
     private
