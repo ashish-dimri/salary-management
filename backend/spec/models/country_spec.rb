@@ -26,5 +26,11 @@ RSpec.describe Country do
       expect(build(:country, currency_code: nil)).not_to be_valid
       expect(build(:country, currency_code: "RUPEE")).not_to be_valid
     end
+
+    it "requires a positive USD exchange rate" do
+      expect(build(:country, usd_rate: nil)).not_to be_valid
+      expect(build(:country, usd_rate: 0)).not_to be_valid
+      expect(build(:country, usd_rate: -1)).not_to be_valid
+    end
   end
 end
