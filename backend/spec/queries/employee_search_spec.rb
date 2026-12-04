@@ -67,4 +67,15 @@ RSpec.describe EmployeeSearch do
       expect(search(country: "", department: nil).total).to eq(3)
     end
   end
+
+  describe "sorting" do
+    it "sorts salary by USD equivalent so currencies are comparable" do
+      # Asha: 2,500,000 INR = 30,000 USD, the lowest despite the largest local number.
+      expect(search(sort: "salary").records).to eq([ asha, chen, bob ])
+    end
+
+    it "falls back to name order for unknown sort columns" do
+      expect(search(sort: "password_digest; DROP TABLE").records).to eq([ asha, bob, chen ])
+    end
+  end
 end
