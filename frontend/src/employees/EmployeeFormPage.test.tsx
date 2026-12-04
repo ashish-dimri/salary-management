@@ -67,3 +67,28 @@ describe('EmployeeFormPage', () => {
     })
   })
 })
+
+describe('EmployeeFormPage validation', () => {
+  beforeEach(() => {
+    server.use(http.get('*/api/v1/lookups', () => HttpResponse.json({ data: lookups })))
+  })
+
+  it('shows the API validation errors next to each field', async () => {
+    server.use(
+      http.post('*/api/v1/employees', () =>
+        HttpResponse.json(
+          { errors: { email: ['Email is invalid'], salary: ['Salary must be greater than 0'] } },
+          { status: 422 },
+        ),
+      ),
+    )
+    const user = userEvent.setup()
+
+    renderForm('/employees/new')
+    await user.click(await screen.findByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByText('Email is invalid')).toBeInTheDocument()
+    expect(screen.getByText('Salary must be greater than 0')).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
+  })
+})
