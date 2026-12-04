@@ -78,4 +78,13 @@ RSpec.describe "Insights API", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe "GET /api/v1/insights/summary" do
+    it "summarises pay for the employees matching the list filters" do
+      get "/api/v1/insights/summary", params: { country: "US", department: "Engineering" }
+
+      expect(response).to have_http_status(:ok)
+      expect(json["data"]).to include("currency_code" => "USD", "headcount" => 1, "avg_salary" => 150_000.0)
+    end
+  end
 end
