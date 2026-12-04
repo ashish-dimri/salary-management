@@ -45,4 +45,13 @@ RSpec.describe Country do
       expect { country.update_column(:usd_rate, 0) }.to raise_error(ActiveRecord::CheckViolation)
     end
   end
+
+  describe "normalization" do
+    it "upcases and strips country and currency codes" do
+      country = build(:country, code: " in ", currency_code: "inr ")
+
+      expect(country.code).to eq("IN")
+      expect(country.currency_code).to eq("INR")
+    end
+  end
 end
