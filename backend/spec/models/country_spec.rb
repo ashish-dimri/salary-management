@@ -11,5 +11,11 @@ RSpec.describe Country do
       expect(build(:country, code: "IND")).not_to be_valid
       expect(build(:country, code: "I1")).not_to be_valid
     end
+
+    it "requires a unique code" do
+      create(:country, code: "IN")
+
+      expect(build(:country, code: "IN")).not_to be_valid
+    end
   end
 end
