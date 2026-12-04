@@ -39,6 +39,17 @@ class EmployeeSearch
 
   attr_reader :params
 
+  def apply_filters(scope)
+    FILTERS.reduce(scope) do |filtered, (param, column)|
+      params[param].present? ? filtered.where(column => params[param]) : filtered
+    end
+  end
+
+  def apply_text_search(scope)
+    term = "%#{Employee.sanitize_sql_like(params[:q].strip)}%"
+    scope.where("employees.full_name ILIKE :term OR employees.email ILIKE :term", term: term)
+  end
+
   def sort_column
     SORTABLE.fetch(params[:sort].to_s, SORTABLE.fetch(DEFAULT_SORT))
   end
@@ -56,16 +67,5 @@ class EmployeeSearch
     return DEFAULT_PER_PAGE if requested < 1
 
     [ requested, MAX_PER_PAGE ].min
-  end
-
-  def apply_filters(scope)
-    FILTERS.reduce(scope) do |filtered, (param, column)|
-      params[param].present? ? filtered.where(column => params[param]) : filtered
-    end
-  end
-
-  def apply_text_search(scope)
-    term = "%#{Employee.sanitize_sql_like(params[:q].strip)}%"
-    scope.where("employees.full_name ILIKE :term OR employees.email ILIKE :term", term: term)
   end
 end
