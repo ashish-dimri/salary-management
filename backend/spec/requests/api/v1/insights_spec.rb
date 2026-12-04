@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Insights API", type: :request do
+  before { sign_in }
+
   let!(:india) { create(:country, code: "IN", name: "India", currency_code: "INR", usd_rate: BigDecimal("0.012")) }
   let!(:usa) { create(:country, code: "US", name: "United States", currency_code: "USD", usd_rate: BigDecimal("1")) }
 

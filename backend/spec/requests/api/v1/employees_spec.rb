@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Employees API", type: :request do
+  before { sign_in }
+
   let!(:india) { create(:country, code: "IN", name: "India", currency_code: "INR", usd_rate: BigDecimal("0.012")) }
   let!(:asha) do
     create(:employee, full_name: "Asha Rao", email: "asha@acme.test", country: india,

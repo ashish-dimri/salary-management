@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Lookups API", type: :request do
+  before { sign_in }
+
   before do
     create(:country, code: "US", name: "United States", currency_code: "USD", usd_rate: BigDecimal("1"))
     create(:country, code: "IN", name: "India", currency_code: "INR", usd_rate: BigDecimal("0.012"),
