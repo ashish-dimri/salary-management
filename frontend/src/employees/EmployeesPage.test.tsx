@@ -56,4 +56,15 @@ describe('EmployeesPage', () => {
 
     await waitFor(() => expect(requests.at(-1)?.get('page')).toBe('2'))
   })
+
+  it('searches by name or email', async () => {
+    const requests = serveEmployees()
+    const user = userEvent.setup()
+
+    renderWithProviders(<EmployeesPage />, { route: '/employees?page=3' })
+    await user.type(await screen.findByLabelText('Search'), 'asha')
+
+    await waitFor(() => expect(requests.at(-1)?.get('q')).toBe('asha'))
+    expect(requests.at(-1)?.get('page')).toBeNull()
+  })
 })
