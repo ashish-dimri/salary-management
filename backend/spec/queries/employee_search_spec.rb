@@ -40,5 +40,9 @@ RSpec.describe EmployeeSearch do
     it "matches part of the email" do
       expect(search(q: "chen@").records).to eq([ chen ])
     end
+
+    it "treats SQL wildcard characters literally" do
+      expect(search(q: "%").records).to be_empty
+    end
   end
 end
