@@ -17,5 +17,9 @@ RSpec.describe Insights::Overview do
       expect(result[:headcount]).to eq(3)
       expect(result[:total_payroll_usd]).to eq(270_000.0)
     end
+
+    it "reports the median salary in USD" do
+      expect(described_class.new.call[:median_salary_usd]).to eq(90_000.0)
+    end
   end
 end
