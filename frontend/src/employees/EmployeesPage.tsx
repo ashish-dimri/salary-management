@@ -86,10 +86,18 @@ export function EmployeesPage() {
         <Table striped highlightOnHover>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>Name</Table.Th>
-              <Table.Th>Job title</Table.Th>
-              <Table.Th>Department</Table.Th>
-              <Table.Th>Country</Table.Th>
+              <SortableHeader column="full_name" {...sortProps}>
+                Name
+              </SortableHeader>
+              <SortableHeader column="job_title" {...sortProps}>
+                Job title
+              </SortableHeader>
+              <SortableHeader column="department" {...sortProps}>
+                Department
+              </SortableHeader>
+              <SortableHeader column="country" {...sortProps}>
+                Country
+              </SortableHeader>
               <Table.Th ta="right">Salary</Table.Th>
               <SortableHeader column="salary" align="right" {...sortProps}>
                 Salary (USD)
