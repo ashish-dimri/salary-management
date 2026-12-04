@@ -32,6 +32,12 @@ describe('apiRequest', () => {
     })
   })
 
+  it('resolves to undefined for 204 No Content', async () => {
+    server.use(http.delete('*/api/v1/session', () => new HttpResponse(null, { status: 204 })))
+
+    await expect(apiRequest('/api/v1/session', { method: 'DELETE' })).resolves.toBeUndefined()
+  })
+
   it('throws an ApiError carrying the status and body for error responses', async () => {
     server.use(
       http.get('*/api/v1/employees/1', () => HttpResponse.json({ error: 'Not found' }, { status: 404 })),
