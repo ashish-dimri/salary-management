@@ -19,6 +19,8 @@ module Insights
     private
 
     def bands(min, max)
+      return [] if min.nil?
+
       # WIDTH_BUCKET needs distinct bounds; one salary value means one band.
       return [ { min: min.to_f.round(2), max: max.to_f.round(2), headcount: scope.count } ] if min == max
 
