@@ -28,4 +28,20 @@ RSpec.describe "Insights API", type: :request do
       expect(json["data"].last).to include("currency_code" => "INR", "avg_salary" => 2_500_000.0, "avg_salary_usd" => 30_000.0)
     end
   end
+
+  describe "GET /api/v1/insights/countries/:country_code/job_titles" do
+    it "returns pay per job title within the country" do
+      get "/api/v1/insights/countries/US/job_titles"
+
+      expect(response).to have_http_status(:ok)
+      expect(json["data"]["currency_code"]).to eq("USD")
+      expect(json["data"]["job_titles"].map { |row| row["job_title"] }).to eq([ "Software Engineer", "Accountant" ])
+    end
+
+    it "returns 404 for an unknown country" do
+      get "/api/v1/insights/countries/ZZ/job_titles"
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end
