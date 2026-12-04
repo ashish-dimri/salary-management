@@ -77,5 +77,13 @@ RSpec.describe EmployeeSearch do
     it "falls back to name order for unknown sort columns" do
       expect(search(sort: "password_digest; DROP TABLE").records).to eq([ asha, bob, chen ])
     end
+
+    it "sorts descending" do
+      expect(search(sort: "salary", direction: "desc").records).to eq([ bob, chen, asha ])
+    end
+
+    it "falls back to ascending for unknown directions" do
+      expect(search(sort: "full_name", direction: "sideways").records).to eq([ asha, bob, chen ])
+    end
   end
 end
