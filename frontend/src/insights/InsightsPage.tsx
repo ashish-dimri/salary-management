@@ -1,14 +1,16 @@
 import { SimpleGrid, Stack, Title } from '@mantine/core'
 import { useSearchParams } from 'react-router'
 import { formatMoney } from '../lib/format'
-import { useCountryJobTitles, useCountryStats, useOverview } from './api'
+import { useCountryJobTitles, useCountryStats, useDepartmentStats, useOverview } from './api'
 import { CountryTable } from './CountryTable'
+import { DepartmentTable } from './DepartmentTable'
 import { JobTitleTable } from './JobTitleTable'
 import { StatCard } from './StatCard'
 
 export function InsightsPage() {
   const { data: overview } = useOverview()
   const { data: countries } = useCountryStats()
+  const { data: departments } = useDepartmentStats()
 
   // The selected country is kept in the URL so a drill-down can be shared.
   const [searchParams, setSearchParams] = useSearchParams()
@@ -39,6 +41,8 @@ export function InsightsPage() {
           <JobTitleTable breakdown={jobTitles} />
         </>
       )}
+      <Title order={3}>By department</Title>
+      {departments && <DepartmentTable departments={departments} />}
     </Stack>
   )
 }

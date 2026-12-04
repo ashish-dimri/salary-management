@@ -36,6 +36,13 @@ export type CountryJobTitles = {
   job_titles: JobTitleStats[]
 }
 
+export type DepartmentStats = {
+  department: string
+  headcount: number
+  payroll_usd: number
+  avg_salary_usd: number
+}
+
 function useInsight<T>(path: string, { enabled = true } = {}) {
   return useQuery({
     queryKey: ['insights', path],
@@ -48,3 +55,4 @@ export const useOverview = () => useInsight<Overview>('overview')
 export const useCountryStats = () => useInsight<CountryStats[]>('countries')
 export const useCountryJobTitles = (countryCode: string | null) =>
   useInsight<CountryJobTitles>(`countries/${countryCode}/job_titles`, { enabled: countryCode !== null })
+export const useDepartmentStats = () => useInsight<DepartmentStats[]>('departments')
