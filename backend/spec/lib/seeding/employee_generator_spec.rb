@@ -38,6 +38,14 @@ RSpec.describe Seeding::EmployeeGenerator do
     expect(emails.uniq.size).to eq(2_000)
   end
 
+  it "weights headcount towards the largest offices" do
+    counts = generate(2_000).map { |attrs| attrs[:country_code] }.tally
+
+    expect(counts.keys).to match_array(countries.map(&:code))
+    expect(counts.fetch("US")).to be > 2 * counts.fetch("BR")
+    expect(counts.fetch("IN")).to be > 2 * counts.fetch("JP")
+  end
+
   it "never hires anyone after today" do
     expect(generate(1_000).map { |attrs| attrs[:hire_date] }.max).to be <= today
   end
