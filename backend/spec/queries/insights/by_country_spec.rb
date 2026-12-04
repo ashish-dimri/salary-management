@@ -22,4 +22,11 @@ RSpec.describe Insights::ByCountry do
       { country_code: "IN", country_name: "India", currency_code: "INR", headcount: 2 }
     ])
   end
+
+  it "reports min, max, average and median salary in local currency" do
+    expect(india_row).to include(
+      min_salary: 1_500_000.0, max_salary: 2_500_000.0,
+      avg_salary: 2_000_000.0, median_salary: 2_000_000.0
+    )
+  end
 end
