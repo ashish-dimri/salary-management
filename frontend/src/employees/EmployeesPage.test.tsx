@@ -95,4 +95,17 @@ describe('EmployeesPage', () => {
 
     await waitFor(() => expect(requests.at(-1)?.get(param)).toBe(value))
   })
+
+  it('sorts by USD salary, toggling direction', async () => {
+    const requests = serveEmployees()
+    const user = userEvent.setup()
+
+    renderWithProviders(<EmployeesPage />, { route: '/employees' })
+    await user.click(await screen.findByRole('button', { name: /Salary \(USD\)/ }))
+    await waitFor(() => expect(requests.at(-1)?.get('sort')).toBe('salary'))
+    expect(requests.at(-1)?.get('direction')).toBe('asc')
+
+    await user.click(screen.getByRole('button', { name: /Salary \(USD\)/ }))
+    await waitFor(() => expect(requests.at(-1)?.get('direction')).toBe('desc'))
+  })
 })
