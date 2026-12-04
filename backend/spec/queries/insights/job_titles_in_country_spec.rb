@@ -21,4 +21,8 @@ RSpec.describe Insights::JobTitlesInCountry do
       { job_title: "Accountant", headcount: 1, min_salary: 1_000_000.0, avg_salary: 1_000_000.0, max_salary: 1_000_000.0 }
     ])
   end
+
+  it "raises not found for an unknown country" do
+    expect { described_class.new("ZZ").call }.to raise_error(ActiveRecord::RecordNotFound)
+  end
 end
