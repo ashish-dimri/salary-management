@@ -21,5 +21,11 @@ RSpec.describe Employee do
 
       expect(build(:employee, email: "ASHA@acme.test")).not_to be_valid
     end
+
+    it "requires a positive salary" do
+      expect(build(:employee, salary: nil)).not_to be_valid
+      expect(build(:employee, salary: 0)).not_to be_valid
+      expect(build(:employee, salary: -100)).not_to be_valid
+    end
   end
 end
