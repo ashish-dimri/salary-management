@@ -6,14 +6,14 @@ module Insights
       country_name: "countries.name",
       currency_code: "countries.currency_code",
       headcount: "COUNT(*)",
-      min_salary: "MIN(employees.salary)",
-      max_salary: "MAX(employees.salary)",
-      avg_salary: "AVG(employees.salary)",
-      median_salary: "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY employees.salary)",
-      min_salary_usd: "MIN(employees.salary * countries.usd_rate)",
-      max_salary_usd: "MAX(employees.salary * countries.usd_rate)",
-      avg_salary_usd: "AVG(employees.salary * countries.usd_rate)",
-      median_salary_usd: "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY employees.salary * countries.usd_rate)"
+      min_salary: "MIN(#{Sql::LOCAL_SALARY})",
+      max_salary: "MAX(#{Sql::LOCAL_SALARY})",
+      avg_salary: "AVG(#{Sql::LOCAL_SALARY})",
+      median_salary: Sql.median(Sql::LOCAL_SALARY),
+      min_salary_usd: "MIN(#{Sql::USD_SALARY})",
+      max_salary_usd: "MAX(#{Sql::USD_SALARY})",
+      avg_salary_usd: "AVG(#{Sql::USD_SALARY})",
+      median_salary_usd: Sql.median(Sql::USD_SALARY)
     }.freeze
     MONEY = %i[
       min_salary max_salary avg_salary median_salary
