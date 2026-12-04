@@ -11,6 +11,7 @@ Rails.application.routes.draw do
         get :countries
         get "countries/:country_code/job_titles", action: :job_titles, as: :country_job_titles
         get :departments
+        get :distribution
       end
     end
   end

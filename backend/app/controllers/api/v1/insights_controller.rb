@@ -17,6 +17,10 @@ module Api
       def departments
         render json: { data: Insights::ByDepartment.new.call }
       end
+
+      def distribution
+        render json: { data: Insights::Distribution.new(country: params[:country]).call }
+      end
     end
   end
 end
