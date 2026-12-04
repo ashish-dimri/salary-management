@@ -14,11 +14,17 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest<T>(path: string): Promise<T> {
-  const response = await fetch(new URL(path, window.location.origin))
-  const body: unknown = await response.json()
+type RequestOptions = { method?: string; body?: unknown }
 
-  if (!response.ok) throw new ApiError(response.status, body)
+export async function apiRequest<T>(path: string, { method = 'GET', body }: RequestOptions = {}): Promise<T> {
+  const response = await fetch(new URL(path, window.location.origin), {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  const data: unknown = await response.json()
 
-  return body as T
+  if (!response.ok) throw new ApiError(response.status, data)
+
+  return data as T
 }
