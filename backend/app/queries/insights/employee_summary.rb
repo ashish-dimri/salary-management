@@ -19,7 +19,8 @@ module Insights
         Arel.sql("MAX(#{expression})")
       )
 
-      { currency_code: currency_code }.merge(Sql.to_row([ :headcount, *MONEY ], values, money: MONEY))
+      headcount, *money = values
+      { currency_code: currency_code, headcount: headcount }.merge(MONEY.zip(money.map { |amount| amount&.to_f&.round(2) }).to_h)
     end
 
     private
