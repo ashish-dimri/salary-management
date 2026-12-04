@@ -113,5 +113,13 @@ RSpec.describe "Employees API", type: :request do
       expect(asha.reload.salary).to eq(2_800_000)
       expect(json["data"]["salary"]).to eq(2_800_000.0)
     end
+
+    it "returns errors without saving invalid changes" do
+      patch "/api/v1/employees/#{asha.id}", params: { employee: { salary: "0" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json["errors"]).to have_key("salary")
+      expect(asha.reload.salary).to eq(2_500_000)
+    end
   end
 end
