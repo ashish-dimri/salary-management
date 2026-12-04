@@ -1,9 +1,11 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# Loads 10 countries and 10,000 demo employees (idempotent; safe to re-run).
+# All logic lives in Seeding::Seeder, which is covered by specs.
+#   bin/rails db:seed
+#   EMPLOYEE_COUNT=500 bin/rails db:seed
+count = Integer(ENV.fetch("EMPLOYEE_COUNT", 10_000))
+
+started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+Seeding::Seeder.new(employee_count: count).call
+elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+
+puts "Seeded #{Country.count} countries and #{Employee.count} employees in #{elapsed.round(2)}s"
