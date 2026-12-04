@@ -1,15 +1,16 @@
 import { Alert, Button, Container, Paper, PasswordInput, Stack, TextInput, Title } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import { ApiError, apiRequest } from '../api/client'
-import { sessionQueryKey } from './session'
+import { sessionQueryKey, useCurrentUser } from './session'
 
 export function SignInPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const { data: currentUser } = useCurrentUser()
 
   const signIn = useMutation({
     mutationFn: () =>
@@ -24,6 +25,8 @@ export function SignInPage() {
     event.preventDefault()
     signIn.mutate()
   }
+
+  if (currentUser) return <Navigate to="/employees" replace />
 
   return (
     <Container size={420} py="xl">
