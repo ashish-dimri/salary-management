@@ -17,5 +17,9 @@ RSpec.describe Country do
 
       expect(build(:country, code: "IN")).not_to be_valid
     end
+
+    it "requires a name" do
+      expect(build(:country, name: " ")).not_to be_valid
+    end
   end
 end
