@@ -14,7 +14,17 @@ module Api
         render json: { data: EmployeeSerializer.new(find_employee).as_json }
       end
 
+      def create
+        employee = Employee.create!(employee_params)
+
+        render json: { data: EmployeeSerializer.new(employee).as_json }, status: :created
+      end
+
       private
+
+      def employee_params
+        params.expect(employee: %i[full_name email job_title department country_code salary hire_date])
+      end
 
       def find_employee
         Employee.includes(:country).find(params[:id])
