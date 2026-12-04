@@ -32,6 +32,12 @@ RSpec.describe Seeding::EmployeeGenerator do
     expect(generate(200, seed: 7)).not_to eq(generate(200, seed: 8))
   end
 
+  it "gives every employee a unique email" do
+    emails = generate(2_000).map { |attrs| attrs[:email] }
+
+    expect(emails.uniq.size).to eq(2_000)
+  end
+
   it "never hires anyone after today" do
     expect(generate(1_000).map { |attrs| attrs[:hire_date] }.max).to be <= today
   end
