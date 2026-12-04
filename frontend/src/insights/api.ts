@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../api/client'
+import type { EmployeeQuery } from '../employees/api'
 
 export type Overview = {
   headcount: number
@@ -66,3 +67,25 @@ export const useDepartmentStats = () => useInsight<DepartmentStats[]>('departmen
 // No country: the whole organisation in USD. A country: its local currency.
 export const useDistribution = (countryCode: string | null) =>
   useInsight<Distribution>(countryCode ? `distribution?country=${countryCode}` : 'distribution')
+
+export type PaySummary = {
+  currency_code: string
+  headcount: number
+  avg_salary: number | null
+  median_salary: number | null
+  min_salary: number | null
+  max_salary: number | null
+}
+
+// Takes the same filters as the employee list (country, department,
+// job_title, q). Keyed under 'employees' so saving an employee refreshes it.
+export function usePaySummary(filters: EmployeeQuery) {
+  const search = new URLSearchParams(filters).toString()
+
+  return useQuery({
+    queryKey: ['employees', 'summary', filters],
+    queryFn: async () =>
+      (await apiRequest<{ data: PaySummary }>(`/api/v1/insights/summary${search ? `?${search}` : ''}`)).data,
+    placeholderData: keepPreviousData,
+  })
+}

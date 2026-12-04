@@ -2,8 +2,9 @@ import { Anchor, Group, Select, Stack, Text, Title } from '@mantine/core'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useLookups } from '../api/lookups'
-import { type EmployeeQuery, usePaySummary } from '../employees/api'
-import { PaySummaryBar } from '../employees/PaySummaryBar'
+import { usePaySummary } from './api'
+import type { EmployeeQuery } from '../employees/api'
+import { PaySummaryBar } from './PaySummaryBar'
 
 // Ad-hoc questions the fixed breakdowns can't answer, such as "average
 // Engineering salary in the US": pick any combination of filters.
