@@ -6,6 +6,7 @@ A web app for ACME's HR Manager to maintain salaries for 10,000 employees across
 - **Video walkthrough:** _VIDEO_URL_
 - **Requirements (written first):** [docs/requirements.md](docs/requirements.md)
 - **Design notes:** [docs/design.md](docs/design.md)
+- **How I used AI:** [docs/ai-workflow.md](docs/ai-workflow.md)
 
 > The live app runs on Render's free plan, which sleeps after 15 minutes without traffic. The first request after that can take 30–60 seconds; everything is fast after it wakes.
 
@@ -100,6 +101,7 @@ Seeding 10,000 employees takes about 0.6 s, using `insert_all` in batches of 1,0
 
 - **Requirements first.** I wrote a one-page requirements document before any code, and cut scope deliberately. One requirement, "pay for any group", was added during the build after walking through the app showed the fixed breakdowns couldn't answer "average Engineering salary in the US". The document records that change.
 - **Test-first, one behaviour at a time.** Each behaviour is a pair of commits: a failing test (`test:`), then the code that makes it pass (`feat:`), with `refactor:` commits only when the tests are green. The history has about 130 of these pairs; reading it in order tells the story of the build.
-- **Small, fast tests.** Specs build small datasets with known answers (FactoryBot) and never touch the 10,000-row seed, so the whole suite runs in seconds. The frontend tests use Mock Service Worker, which fails any request a test didn't expect.
+- **Small, fast tests.** Each test creates the two or three employees it needs and checks against numbers you can work out by hand; tests never use the 10,000 demo employees, so the whole suite runs in seconds. The frontend tests use Mock Service Worker, which fails any request a test didn't expect.
+- **AI as a pair, with rules.** I built this with an agentic coding tool under fixed rules (test first, one behaviour per commit, everything checked in the real app); [docs/ai-workflow.md](docs/ai-workflow.md) explains what I decided and how I checked its output.
 - **Checked in a real browser, not just in tests.** Walking through the app with real data caught problems the tests couldn't, such as the country drill-down appearing below the fold, which led to moving it into a side panel.
 - **Security checks in CI.** Brakeman and bundler-audit run on every push. Brakeman flagged an old Ruby patch version, which I upgraded; its four SQL warnings are reviewed false positives (the SQL fragments are constants, not user input) and are recorded with notes in `config/brakeman.ignore`.
