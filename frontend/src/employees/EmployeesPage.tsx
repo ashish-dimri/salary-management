@@ -125,6 +125,11 @@ export function EmployeesPage() {
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
+      {data && data.data.length === 0 && (
+        <Text c="dimmed" ta="center" py="xl">
+          No employees match these filters.
+        </Text>
+      )}
       {pageCount > 1 && <Pagination total={pageCount} value={data?.meta.page ?? 1} onChange={goToPage} />}
     </Stack>
   )
