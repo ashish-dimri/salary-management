@@ -53,4 +53,27 @@ RSpec.describe "Insights API", type: :request do
       expect(json["data"].first).to include("department" => "Engineering", "headcount" => 2, "payroll_usd" => 180_000.0)
     end
   end
+
+  describe "GET /api/v1/insights/distribution" do
+    it "returns organisation-wide bands in USD" do
+      get "/api/v1/insights/distribution"
+
+      expect(response).to have_http_status(:ok)
+      expect(json["data"]["currency_code"]).to eq("USD")
+      expect(json["data"]["bands"].sum { |b| b["headcount"] }).to eq(3)
+    end
+
+    it "returns one country's bands in local currency" do
+      get "/api/v1/insights/distribution", params: { country: "US" }
+
+      expect(json["data"]["currency_code"]).to eq("USD")
+      expect(json["data"]["bands"].sum { |b| b["headcount"] }).to eq(2)
+    end
+
+    it "returns 404 for an unknown country" do
+      get "/api/v1/insights/distribution", params: { country: "ZZ" }
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end
