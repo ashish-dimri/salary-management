@@ -100,5 +100,12 @@ RSpec.describe EmployeeSearch do
     it "caps the page size at 100" do
       expect(search(per_page: 5000).per_page).to eq(100)
     end
+
+    it "clamps invalid page values to sensible defaults" do
+      result = search(page: -3, per_page: 0)
+
+      expect(result.page).to eq(1)
+      expect(result.per_page).to eq(25)
+    end
   end
 end
