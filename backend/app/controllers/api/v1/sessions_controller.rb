@@ -3,7 +3,9 @@ module Api
     class SessionsController < BaseController
       def create
         user = User.find_by(email_address: params[:email_address].to_s.strip.downcase)
-        return unless user&.authenticate(params[:password].to_s)
+        unless user&.authenticate(params[:password].to_s)
+          return render json: { error: "Invalid email or password" }, status: :unauthorized
+        end
 
         reset_session # new session id on sign-in prevents session fixation
         session[:user_id] = user.id
