@@ -61,4 +61,33 @@ RSpec.describe "Employees API", type: :request do
       expect(json["error"]).to eq("Not found")
     end
   end
+
+  describe "POST /api/v1/employees" do
+    let(:valid_attributes) do
+      {
+        full_name: "Bob Smith",
+        email: "bob@acme.test",
+        job_title: "Software Engineer",
+        department: "Engineering",
+        country_code: "IN",
+        salary: "2500000",
+        hire_date: "2022-04-01"
+      }
+    end
+
+    it "creates the employee and returns it" do
+      expect {
+        post "/api/v1/employees", params: { employee: valid_attributes }
+      }.to change(Employee, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      expect(json["data"]).to include("full_name" => "Bob Smith", "salary" => 2_500_000.0, "salary_usd" => 30_000.0)
+    end
+
+    it "ignores attributes that are not permitted" do
+      post "/api/v1/employees", params: { employee: valid_attributes.merge(id: 999_999) }
+
+      expect(Employee.find_by(email: "bob@acme.test").id).not_to eq(999_999)
+    end
+  end
 end
