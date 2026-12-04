@@ -124,4 +124,18 @@ describe('Routing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Employees' })).toBeInTheDocument()
   })
+
+  it('moves between employees and insights from the header', async () => {
+    signedIn()
+    const user = userEvent.setup()
+
+    renderWithProviders(<App />, { route: '/employees' })
+    await user.click(await screen.findByRole('link', { name: 'Insights' }))
+
+    expect(await screen.findByRole('heading', { name: 'Insights' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Employees' }))
+
+    expect(await screen.findByRole('heading', { name: 'Employees' })).toBeInTheDocument()
+  })
 })
