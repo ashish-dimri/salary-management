@@ -9,6 +9,10 @@ module Api
       def countries
         render json: { data: Insights::ByCountry.new.call }
       end
+
+      def job_titles
+        render json: { data: Insights::JobTitlesInCountry.new(params[:country_code]).call }
+      end
     end
   end
 end

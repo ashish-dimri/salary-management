@@ -9,6 +9,7 @@ Rails.application.routes.draw do
       scope :insights, controller: :insights, as: :insights do
         get :overview
         get :countries
+        get "countries/:country_code/job_titles", action: :job_titles, as: :country_job_titles
       end
     end
   end
