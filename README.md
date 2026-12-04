@@ -3,7 +3,7 @@
 A web app for ACME's HR Manager to maintain salaries for 10,000 employees across 10 countries, and to answer questions about how the organisation pays people, without Excel.
 
 - **Live app:** https://salary-management-42pi.onrender.com (sign-in details are in the submission email)
-- **Video walkthrough:** _VIDEO_URL_
+- **Video walkthrough:** https://drive.google.com/file/d/1UiwFktGTkdyMpMeZG4i7vlnJwtA7HkMj/view?usp=sharing
 - **Requirements (written first):** [docs/requirements.md](docs/requirements.md)
 - **Design notes:** [docs/design.md](docs/design.md)
 - **How I used AI:** [docs/ai-workflow.md](docs/ai-workflow.md)
