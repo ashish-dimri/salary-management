@@ -26,13 +26,19 @@ class EmployeeSearch
   end
 
   def call
-    scope = apply_filters(Employee.joins(:country).includes(:country))
-    scope = apply_text_search(scope) if params[:q].present?
-    records = scope.order(Arel.sql("#{sort_column} #{direction}"), :id)
+    records = scope.includes(:country)
+                   .order(Arel.sql("#{sort_column} #{direction}"), :id)
                    .offset((page - 1) * per_page)
                    .limit(per_page)
 
     Result.new(records: records.to_a, total: scope.count, page: page, per_page: per_page)
+  end
+
+  # Every employee matching the filters and search, unsorted and unpaged,
+  # so other queries (such as pay summaries) see exactly what the list shows.
+  def scope
+    filtered = apply_filters(Employee.joins(:country))
+    params[:q].present? ? apply_text_search(filtered) : filtered
   end
 
   private
