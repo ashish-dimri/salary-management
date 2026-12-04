@@ -3,7 +3,13 @@ module Api
     # Reference values the UI needs for filters and forms.
     class LookupsController < BaseController
       def show
-        render json: { data: { countries: countries } }
+        render json: {
+          data: {
+            countries: countries,
+            departments: Employee.distinct.order(:department).pluck(:department),
+            job_titles: Employee.distinct.order(:job_title).pluck(:job_title)
+          }
+        }
       end
 
       private
