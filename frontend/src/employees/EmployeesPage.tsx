@@ -1,7 +1,8 @@
-import { Group, Pagination, Stack, Table, Text, TextInput, Title } from '@mantine/core'
+import { Group, Pagination, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { useLookups } from '../api/lookups'
 import { formatMoney } from '../lib/format'
 import { useEmployees } from './api'
 
@@ -11,6 +12,7 @@ export function EmployeesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const query = Object.fromEntries(searchParams)
   const { data } = useEmployees(query)
+  const { data: lookups } = useLookups()
 
   const total = data?.meta.total ?? 0
   const pageCount = data ? Math.ceil(total / data.meta.per_page) : 0
@@ -37,13 +39,42 @@ export function EmployeesPage() {
         <Title order={2}>Employees</Title>
         <Text c="dimmed">{total.toLocaleString('en-US')} employees</Text>
       </Group>
-      <TextInput
-        label="Search"
-        placeholder="Name or email"
-        value={search}
-        onChange={(event) => setSearch(event.currentTarget.value)}
-        maw={360}
-      />
+      <Group align="end">
+        <TextInput
+          label="Search"
+          placeholder="Name or email"
+          value={search}
+          onChange={(event) => setSearch(event.currentTarget.value)}
+          w={260}
+        />
+        <Select
+          label="Country"
+          placeholder="All countries"
+          data={lookups?.countries.map((country) => ({ value: country.code, label: country.name })) ?? []}
+          value={query.country ?? null}
+          onChange={(value) => updateQuery({ country: value })}
+          clearable
+          searchable
+        />
+        <Select
+          label="Department"
+          placeholder="All departments"
+          data={lookups?.departments ?? []}
+          value={query.department ?? null}
+          onChange={(value) => updateQuery({ department: value })}
+          clearable
+          searchable
+        />
+        <Select
+          label="Job title"
+          placeholder="All job titles"
+          data={lookups?.job_titles ?? []}
+          value={query.job_title ?? null}
+          onChange={(value) => updateQuery({ job_title: value })}
+          clearable
+          searchable
+        />
+      </Group>
       <Table.ScrollContainer minWidth={900}>
         <Table striped highlightOnHover>
           <Table.Thead>
