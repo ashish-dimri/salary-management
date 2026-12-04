@@ -16,7 +16,7 @@ module Insights
     end
 
     def call
-      country = Country.find_by(code: @country_code)
+      country = Country.find(@country_code)
 
       { country_code: country.code, currency_code: country.currency_code, job_titles: job_titles(country) }
     end
