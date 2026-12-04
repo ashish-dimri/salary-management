@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useLookups } from '../api/lookups'
 import { formatMoney } from '../lib/format'
-import { useEmployees, usePaySummary } from './api'
-import { PaySummaryBar } from './PaySummaryBar'
+import { useEmployees } from './api'
 import { SortableHeader } from './SortableHeader'
 
 export function EmployeesPage() {
@@ -14,7 +13,6 @@ export function EmployeesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const query = Object.fromEntries(searchParams)
   const { data } = useEmployees(query)
-  const { data: summary } = usePaySummary(query)
   const { data: lookups } = useLookups()
 
   const total = data?.meta.total ?? 0
@@ -89,7 +87,6 @@ export function EmployeesPage() {
           searchable
         />
       </Group>
-      {summary && <PaySummaryBar summary={summary} />}
       <Table.ScrollContainer minWidth={900}>
         <Table striped highlightOnHover>
           <Table.Thead>

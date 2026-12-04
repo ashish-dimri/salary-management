@@ -40,21 +40,9 @@ const lookups = {
   job_titles: ['Accountant', 'Software Engineer'],
 }
 
-const emptySummary = {
-  currency_code: 'USD',
-  headcount: 0,
-  avg_salary: null,
-  median_salary: null,
-  min_salary: null,
-  max_salary: null,
-}
-
 describe('EmployeesPage', () => {
   beforeEach(() => {
-    server.use(
-      http.get('*/api/v1/lookups', () => HttpResponse.json({ data: lookups })),
-      http.get('*/api/v1/insights/summary', () => HttpResponse.json({ data: emptySummary })),
-    )
+    server.use(http.get('*/api/v1/lookups', () => HttpResponse.json({ data: lookups })))
   })
 
   it('lists employees with salary in local currency and USD', async () => {
@@ -85,7 +73,6 @@ describe('EmployeesPage', () => {
     renderWithProviders(<EmployeesPage />, { route: '/employees?q=nobody' })
 
     expect(await screen.findByText('No employees match these filters.')).toBeInTheDocument()
-    expect(screen.queryByText('Average salary')).not.toBeInTheDocument()
   })
 
   it('shows the total and moves between pages', async () => {
@@ -153,35 +140,5 @@ describe('EmployeesPage', () => {
 
     await user.click(screen.getByRole('button', { name: /Salary \(USD\)/ }))
     await waitFor(() => expect(requests.at(-1)?.get('direction')).toBe('desc'))
-  })
-
-  it('summarises pay for the filtered employees', async () => {
-    serveEmployees()
-    const summaryRequests: URLSearchParams[] = []
-    server.use(
-      http.get('*/api/v1/insights/summary', ({ request }) => {
-        summaryRequests.push(new URL(request.url).searchParams)
-        return HttpResponse.json({
-          data: {
-            currency_code: 'USD',
-            headcount: 1_000,
-            avg_salary: 142_759.4,
-            median_salary: 138_000,
-            min_salary: 61_000,
-            max_salary: 260_000,
-          },
-        })
-      }),
-    )
-
-    renderWithProviders(<EmployeesPage />, { route: '/employees?country=US&department=Engineering&page=2' })
-
-    const average = (await screen.findByText('Average salary')).closest('[data-stat]') as HTMLElement
-    expect(within(average).getByText('$142,759')).toBeInTheDocument()
-    const median = screen.getByText('Median salary').closest('[data-stat]') as HTMLElement
-    expect(within(median).getByText('$138,000')).toBeInTheDocument()
-    const range = screen.getByText('Salary range').closest('[data-stat]') as HTMLElement
-    expect(within(range).getByText('$61,000 – $260,000')).toBeInTheDocument()
-    expect(Object.fromEntries(summaryRequests.at(-1)!)).toEqual({ country: 'US', department: 'Engineering' })
   })
 })
