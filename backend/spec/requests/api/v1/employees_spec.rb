@@ -91,6 +91,13 @@ RSpec.describe "Employees API", type: :request do
       expect(json["errors"].keys).to contain_exactly("email", "salary")
     end
 
+    it "reports an unknown country against the country_code field" do
+      post "/api/v1/employees", params: { employee: valid_attributes.merge(country_code: "ZZ") }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json["errors"]).to have_key("country_code")
+    end
+
     it "ignores attributes that are not permitted" do
       post "/api/v1/employees", params: { employee: valid_attributes.merge(id: 999_999) }
 
