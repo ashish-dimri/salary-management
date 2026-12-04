@@ -4,16 +4,34 @@ module Insights
   class Distribution
     BAND_COUNT = 10
 
+    # With no country: the whole organisation in USD. With a country: that
+    # country's employees in its local currency, the numbers HR knows.
+    def initialize(country: nil)
+      @country = Country.find(country) if country.present?
+    end
+
     def call
-      scope = Employee.joins(:country)
-      expression = Sql::USD_SALARY
       min, max = scope.pick(Arel.sql("MIN(#{expression})"), Arel.sql("MAX(#{expression})"))
       counts = band_counts(scope, expression, min, max)
 
-      { currency_code: "USD", bands: build_bands(min.to_d, max.to_d, counts) }
+      { currency_code: currency_code, bands: build_bands(min.to_d, max.to_d, counts) }
     end
 
     private
+
+    attr_reader :country
+
+    def scope
+      country ? Employee.joins(:country).where(country_code: country.code) : Employee.joins(:country)
+    end
+
+    def expression
+      country ? Sql::LOCAL_SALARY : Sql::USD_SALARY
+    end
+
+    def currency_code
+      country ? country.currency_code : "USD"
+    end
 
     # WIDTH_BUCKET puts a value equal to the upper bound into an overflow
     # bucket (BAND_COUNT + 1); LEAST folds it into the top band.
