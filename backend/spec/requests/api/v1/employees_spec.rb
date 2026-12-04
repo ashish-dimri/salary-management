@@ -84,6 +84,13 @@ RSpec.describe "Employees API", type: :request do
       expect(json["data"]).to include("full_name" => "Bob Smith", "salary" => 2_500_000.0, "salary_usd" => 30_000.0)
     end
 
+    it "returns field-level errors for invalid input" do
+      post "/api/v1/employees", params: { employee: valid_attributes.merge(email: "nope", salary: "-5") }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json["errors"].keys).to contain_exactly("email", "salary")
+    end
+
     it "ignores attributes that are not permitted" do
       post "/api/v1/employees", params: { employee: valid_attributes.merge(id: 999_999) }
 
