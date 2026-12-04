@@ -9,7 +9,7 @@ flowchart LR
     HR[HR Manager<br/>Browser] -->|HTTPS| APP
 
     subgraph APP[Single deployable — Docker image on Render]
-        SPA[React SPA<br/>static build in /public]
+        SPA[React SPA<br/>static build]
         API[Rails 8 API<br/>/api/v1/*]
     end
 
@@ -17,7 +17,7 @@ flowchart LR
 ```
 
 - **One repository, two apps.** `backend/` is an API-only Rails app. `frontend/` is a React + TypeScript app built with Vite.
-- **One deployment.** A multi-stage Docker build compiles the frontend and copies it into Rails' `public/`. Rails serves both the API and the SPA.
+- **One deployment.** A multi-stage Docker build compiles the frontend into the Rails image: hashed assets go in `public/` (cached for a year) and `index.html` in `spa/`, served uncached by a catch-all route. Rails serves both the API and the SPA.
 - **Local development.** PostgreSQL runs in Docker Compose. Rails and Vite run as dev servers, and Vite proxies `/api` to Rails.
 
 **Why this shape:** this is an internal tool with one user type, so two deployments would add CORS, extra configuration and another thing to fail, with no benefit. The frontend and backend still change for different reasons, so they stay separate behind a JSON API. That keeps each one testable and replaceable on its own.
@@ -86,7 +86,7 @@ erDiagram
 
 ## 5. Insights Computation
 
-All aggregation happens **in PostgreSQL, in one query per insight**. Nothing is loaded into Ruby to be summed.
+All aggregation happens **in PostgreSQL, in one query per insight** (two for the distribution: first the salary range, then the count per band). Nothing is loaded into Ruby to be summed.
 
 - USD conversion: `employees.salary * countries.usd_rate` via a join.
 - Median: `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ...)`.
@@ -113,7 +113,7 @@ At 10,000 rows these queries take milliseconds, so no caching is added. *At much
 
 ## 8. Frontend
 
-- **Stack:** React, TypeScript, Vite, React Router, TanStack Query for server state (caching, loading and error states), and Mantine as the component library (tables, forms, and charts through `@mantine/charts`).
+- **Stack:** React, TypeScript, Vite, React Router, TanStack Query for server state (caching, loading and error states), and Mantine as the component library (tables, forms, drawer). The salary distribution chart is plain HTML and CSS: one simple bar chart didn't justify a charting dependency, and each bar is labelled for screen readers.
 - **Pages:** Login · Employees (list, search, filters, sort, pagination) · Add/Edit employee · Insights (overview cards, pay for any group, country table with job-title drill-down, department table, distribution chart).
 - A **typed API client** is the single place that knows URLs and response shapes.
 
@@ -133,6 +133,6 @@ Tests use **small, explicit fixtures** (FactoryBot) and never the 10k seed, so t
 
 ## 10. Delivery
 
-- **CI (GitHub Actions):** RSpec against a Postgres service, RuboCop, and frontend type-check, lint and tests, on every push.
+- **CI (GitHub Actions):** RSpec against a Postgres service, RuboCop, Brakeman and bundler-audit, plus frontend type-check, lint, tests and production build, on every push.
 - **Deployment:** Render (Docker web service) with Neon (managed PostgreSQL). Both have free tiers that don't expire. Render's free tier sleeps when idle, so the first request can take up to about a minute; the README says so.
-- **Secrets:** `RAILS_MASTER_KEY`, `DATABASE_URL` and the HR credentials are environment variables only. Nothing sensitive is committed.
+- **Secrets:** `SECRET_KEY_BASE`, `DATABASE_URL` and the HR credentials are environment variables only. Nothing sensitive is committed.
