@@ -13,7 +13,7 @@ module Api
       private
 
       def search_params
-        params.permit(:page, :per_page)
+        params.permit(:q, :country, :department, :job_title, :sort, :direction, :page, :per_page)
       end
     end
   end
