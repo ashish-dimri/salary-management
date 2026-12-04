@@ -32,4 +32,12 @@ RSpec.describe Employee do
       expect(build(:employee, hire_date: Date.current + 1)).not_to be_valid
     end
   end
+
+  describe "database constraints" do
+    let(:employee) { create(:employee) }
+
+    it "rejects a non-positive salary even when validations are skipped" do
+      expect { employee.update_column(:salary, 0) }.to raise_error(ActiveRecord::CheckViolation)
+    end
+  end
 end
