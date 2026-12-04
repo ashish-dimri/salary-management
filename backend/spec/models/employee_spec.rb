@@ -55,5 +55,13 @@ RSpec.describe Employee do
     it "lowercases and strips the email" do
       expect(build(:employee, email: "  Asha.Rao@ACME.test ").email).to eq("asha.rao@acme.test")
     end
+
+    it "collapses extra whitespace in names, titles and departments" do
+      employee = build(:employee, full_name: " Asha   Rao ", job_title: "Software  Engineer ", department: " Engineering")
+
+      expect(employee.full_name).to eq("Asha Rao")
+      expect(employee.job_title).to eq("Software Engineer")
+      expect(employee.department).to eq("Engineering")
+    end
   end
 end
