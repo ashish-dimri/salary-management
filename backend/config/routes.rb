@@ -18,4 +18,9 @@ Rails.application.routes.draw do
       end
     end
   end
+
+  # Everything else that a browser asks for is a client-side route.
+  root "frontend#show"
+  get "*path", to: "frontend#show",
+               constraints: ->(request) { !request.path.start_with?("/api/") && request.format.html? }
 end

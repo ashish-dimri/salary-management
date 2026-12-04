@@ -44,6 +44,10 @@ module Backend
     # The SPA is served from the same origin, so a signed-in session lives in
     # an encrypted, HTTP-only cookie. SameSite=Strict stops other sites from
     # sending it, which is the CSRF protection for this same-origin app.
+    # The built frontend's index.html. Kept outside public/ so the static
+    # file server's long cache headers never apply to it.
+    config.x.spa_index = Rails.root.join("spa", "index.html")
+
     config.middleware.use ActionDispatch::Cookies
     config.middleware.use ActionDispatch::Session::CookieStore,
                           key: "_salary_management_session",
