@@ -1,7 +1,7 @@
 module Api
   module V1
     class SessionsController < BaseController
-      before_action :require_sign_in, only: :show
+      skip_before_action :require_sign_in, only: %i[create destroy]
 
       def show
         render json: { data: { email_address: current_user.email_address } }

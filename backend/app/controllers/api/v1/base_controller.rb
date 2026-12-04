@@ -6,6 +6,8 @@ module Api
       # the client actually sent.
       FIELD_NAMES = { country: :country_code }.freeze
 
+      before_action :require_sign_in
+
       rescue_from ActiveRecord::RecordNotFound do
         render json: { error: "Not found" }, status: :not_found
       end
