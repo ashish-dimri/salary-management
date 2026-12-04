@@ -12,21 +12,21 @@ module Seeding
     end
 
     def generate(count)
-      Array.new(count) { build }
+      Array.new(count) { |index| build(index) }
     end
 
     private
 
     attr_reader :countries, :random, :today
 
-    def build
+    def build(index)
       first = CountryData::FIRST_NAMES.sample(random: random)
       last = CountryData::LAST_NAMES.sample(random: random)
       job_title, role = CountryData::JOB_TITLES.to_a.sample(random: random)
 
       {
         full_name: "#{first} #{last}",
-        email: "#{first}.#{last}@acme.example".downcase,
+        email: "#{first}.#{last}.#{index + 1}@acme.example".downcase,
         job_title: job_title,
         department: role[:department],
         country_code: countries.sample(random: random).code,
