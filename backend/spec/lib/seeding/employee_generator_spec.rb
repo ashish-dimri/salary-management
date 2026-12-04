@@ -64,6 +64,20 @@ RSpec.describe Seeding::EmployeeGenerator do
     end
   end
 
+  it "clusters salaries towards the middle of each role's range" do
+    by_code = countries.index_by(&:code)
+    positions = generate(2_000).map do |attrs|
+      role = Seeding::CountryData::JOB_TITLES.fetch(attrs[:job_title])
+      multiplier = Seeding::CountryData::PAY_MULTIPLIERS.fetch(attrs[:country_code])
+      usd = attrs[:salary] * by_code.fetch(attrs[:country_code]).usd_rate / multiplier
+      (usd - role[:min_usd]) / (role[:max_usd] - role[:min_usd])
+    end
+
+    # A flat spread puts ~20% in the outer tenths of the range; real pay bands far fewer.
+    outer = positions.count { |p| p < 0.1 || p > 0.9 }
+    expect(outer.fdiv(positions.size)).to be < 0.12
+  end
+
   it "never hires anyone after today" do
     expect(generate(1_000).map { |attrs| attrs[:hire_date] }.max).to be <= today
   end
