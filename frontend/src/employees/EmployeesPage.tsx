@@ -1,4 +1,6 @@
-import { Group, Pagination, Stack, Table, Text, Title } from '@mantine/core'
+import { Group, Pagination, Stack, Table, Text, TextInput, Title } from '@mantine/core'
+import { useDebouncedValue } from '@mantine/hooks'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { formatMoney } from '../lib/format'
 import { useEmployees } from './api'
@@ -14,12 +16,34 @@ export function EmployeesPage() {
   const pageCount = data ? Math.ceil(total / data.meta.per_page) : 0
   const goToPage = (page: number) => setSearchParams({ ...query, page: String(page) })
 
+  // Changing what is shown starts again from page 1; empty values are dropped.
+  const updateQuery = (changes: Record<string, string | null>) => {
+    const next: Record<string, string> = { ...query, ...changes } as Record<string, string>
+    delete next.page
+    setSearchParams(Object.fromEntries(Object.entries(next).filter(([, value]) => value)))
+  }
+
+  // Debounced so typing a name sends one request, not one per keystroke.
+  const [search, setSearch] = useState(query.q ?? '')
+  const [debouncedSearch] = useDebouncedValue(search, 300)
+  useEffect(() => {
+    if (debouncedSearch !== (searchParams.get('q') ?? '')) updateQuery({ q: debouncedSearch })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to the typed value
+  }, [debouncedSearch])
+
   return (
     <Stack>
       <Group justify="space-between">
         <Title order={2}>Employees</Title>
         <Text c="dimmed">{total.toLocaleString('en-US')} employees</Text>
       </Group>
+      <TextInput
+        label="Search"
+        placeholder="Name or email"
+        value={search}
+        onChange={(event) => setSearch(event.currentTarget.value)}
+        maw={360}
+      />
       <Table.ScrollContainer minWidth={900}>
         <Table striped highlightOnHover>
           <Table.Thead>
