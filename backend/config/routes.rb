@@ -8,6 +8,7 @@ Rails.application.routes.draw do
 
       scope :insights, controller: :insights, as: :insights do
         get :overview
+        get :countries
       end
     end
   end

@@ -5,6 +5,10 @@ module Api
       def overview
         render json: { data: Insights::Overview.new.call }
       end
+
+      def countries
+        render json: { data: Insights::ByCountry.new.call }
+      end
     end
   end
 end
