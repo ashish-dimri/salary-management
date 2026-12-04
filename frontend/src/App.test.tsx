@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import App from './App'
@@ -27,5 +28,31 @@ describe('App authentication', () => {
 
     expect(await screen.findByRole('heading', { name: 'Employees' })).toBeInTheDocument()
     expect(screen.getByText('hr@acme.test')).toBeInTheDocument()
+  })
+})
+
+describe('Signing in', () => {
+  it('signs in with valid credentials and opens the employees page', async () => {
+    let signedInNow = false
+    server.use(
+      http.get('*/api/v1/session', () =>
+        signedInNow
+          ? HttpResponse.json({ data: { email_address: 'hr@acme.test' } })
+          : HttpResponse.json({ error: 'Not signed in' }, { status: 401 }),
+      ),
+      http.post('*/api/v1/session', async ({ request }) => {
+        const body = (await request.json()) as { email_address: string; password: string }
+        signedInNow = body.email_address === 'hr@acme.test' && body.password === 'secret phrase'
+        return HttpResponse.json({ data: { email_address: 'hr@acme.test' } })
+      }),
+    )
+    const user = userEvent.setup()
+
+    renderWithProviders(<App />, { route: '/sign-in' })
+    await user.type(await screen.findByLabelText('Email'), 'hr@acme.test')
+    await user.type(screen.getByLabelText('Password'), 'secret phrase')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByRole('heading', { name: 'Employees' })).toBeInTheDocument()
   })
 })
