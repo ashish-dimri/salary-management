@@ -18,5 +18,23 @@ RSpec.describe "Employees API", type: :request do
       expect(json["data"].size).to eq(1)
       expect(json["meta"]).to eq("page" => 1, "per_page" => 1, "total" => 2)
     end
+
+    it "serializes each employee with local and USD salary" do
+      get "/api/v1/employees"
+
+      expect(json["data"].first).to eq(
+        "id" => asha.id,
+        "full_name" => "Asha Rao",
+        "email" => "asha@acme.test",
+        "job_title" => "Software Engineer",
+        "department" => "Engineering",
+        "country_code" => "IN",
+        "country_name" => "India",
+        "currency_code" => "INR",
+        "salary" => 2_500_000.0,
+        "salary_usd" => 30_000.0,
+        "hire_date" => "2022-04-01"
+      )
+    end
   end
 end
