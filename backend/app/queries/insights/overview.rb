@@ -4,10 +4,17 @@ module Insights
     USD_SALARY = "employees.salary * countries.usd_rate".freeze
 
     def call
-      headcount, payroll = Employee.joins(:country)
-                                   .pick(Arel.sql("COUNT(*)"), Arel.sql("SUM(#{USD_SALARY})"))
+      headcount, payroll, median = Employee.joins(:country).pick(
+        Arel.sql("COUNT(*)"),
+        Arel.sql("SUM(#{USD_SALARY})"),
+        Arel.sql("PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY #{USD_SALARY})")
+      )
 
-      { headcount: headcount, total_payroll_usd: payroll.to_f.round(2) }
+      {
+        headcount: headcount,
+        total_payroll_usd: payroll.to_f.round(2),
+        median_salary_usd: median.to_f.round(2)
+      }
     end
   end
 end
