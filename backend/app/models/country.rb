@@ -2,4 +2,6 @@
 # exchange rate used to compare salaries across countries in USD.
 class Country < ApplicationRecord
   self.primary_key = :code
+
+  validates :code, presence: true, format: { with: /\A[A-Z]{2}\z/ }
 end
