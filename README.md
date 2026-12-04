@@ -2,7 +2,7 @@
 
 A web app for ACME's HR Manager to maintain salaries for 10,000 employees across 10 countries, and to answer questions about how the organisation pays people, without Excel.
 
-- **Live app:** _LIVE_URL_ (sign-in details are in the submission email)
+- **Live app:** https://salary-management-42pi.onrender.com (sign-in details are in the submission email)
 - **Video walkthrough:** _VIDEO_URL_
 - **Requirements (written first):** [docs/requirements.md](docs/requirements.md)
 - **Design notes:** [docs/design.md](docs/design.md)
@@ -52,7 +52,7 @@ cd backend  && bundle exec rspec && bin/rubocop && bin/brakeman && bin/bundler-a
 cd frontend && npm test && npm run typecheck && npx oxlint src
 ```
 
-The backend has 130 examples (about 1.3 s); the frontend has 37 tests (about 2 s). GitHub Actions runs all of these on every push.
+The backend has 130 examples (about 1.3 s); the frontend has 37 tests (about 2 s). GitHub Actions runs all of these on every push, and Render deploys `main` only after they pass.
 
 ## How it's built
 
