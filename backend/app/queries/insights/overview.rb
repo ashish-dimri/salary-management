@@ -13,7 +13,7 @@ module Insights
       {
         headcount: headcount,
         total_payroll_usd: payroll.to_f.round(2),
-        median_salary_usd: median.to_f.round(2)
+        median_salary_usd: median&.to_f&.round(2)
       }
     end
   end
