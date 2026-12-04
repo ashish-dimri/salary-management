@@ -1,5 +1,6 @@
-import { Group, Select, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Group, Select, Stack, Text, Title } from '@mantine/core'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useLookups } from '../api/lookups'
 import { type EmployeeQuery, usePaySummary } from '../employees/api'
 import { PaySummaryBar } from '../employees/PaySummaryBar'
@@ -66,5 +67,13 @@ function GroupSummary({ filters }: { filters: EmployeeQuery }) {
   if (!summary) return null
   if (summary.headcount === 0) return <Text c="dimmed">No employees in this group.</Text>
 
-  return <PaySummaryBar summary={summary} />
+  // The people behind the numbers, so an odd figure can be checked.
+  return (
+    <Stack gap="xs">
+      <PaySummaryBar summary={summary} />
+      <Anchor component={Link} to={`/employees?${new URLSearchParams(filters)}`} size="sm">
+        View these {summary.headcount.toLocaleString('en-US')} employees
+      </Anchor>
+    </Stack>
+  )
 }
