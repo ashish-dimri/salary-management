@@ -10,6 +10,7 @@ module Seeding
       @random = Random.new(seed)
       @today = today
       @country_weights = CountryData::HEADCOUNT_WEIGHTS.slice(*@countries.keys)
+      @title_weights = CountryData::JOB_TITLES.transform_values { |role| role[:weight] }
     end
 
     def generate(count)
@@ -18,12 +19,13 @@ module Seeding
 
     private
 
-    attr_reader :countries, :random, :today, :country_weights
+    attr_reader :countries, :random, :today, :country_weights, :title_weights
 
     def build(index)
       first = CountryData::FIRST_NAMES.sample(random: random)
       last = CountryData::LAST_NAMES.sample(random: random)
-      job_title, role = CountryData::JOB_TITLES.to_a.sample(random: random)
+      job_title = weighted_pick(title_weights)
+      role = CountryData::JOB_TITLES.fetch(job_title)
 
       {
         full_name: "#{first} #{last}",

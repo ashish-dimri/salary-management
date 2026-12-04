@@ -23,29 +23,29 @@ module Seeding
       "FR" => 5, "AU" => 5, "SG" => 5, "JP" => 5, "BR" => 5
     }.freeze
 
-    # US-market annual base salary range per role.
+    # US-market annual base salary range per role, and how common the role is.
     JOB_TITLES = {
-      "Software Engineer"        => { department: "Engineering",      min_usd: 100_000, max_usd: 160_000 },
-      "Senior Software Engineer" => { department: "Engineering",      min_usd: 140_000, max_usd: 200_000 },
-      "Engineering Manager"      => { department: "Engineering",      min_usd: 170_000, max_usd: 240_000 },
-      "QA Engineer"              => { department: "Engineering",      min_usd: 80_000,  max_usd: 120_000 },
-      "DevOps Engineer"          => { department: "Engineering",      min_usd: 110_000, max_usd: 170_000 },
-      "Product Manager"          => { department: "Product",          min_usd: 120_000, max_usd: 180_000 },
-      "Product Designer"         => { department: "Product",          min_usd: 95_000,  max_usd: 150_000 },
-      "Data Analyst"             => { department: "Data",             min_usd: 75_000,  max_usd: 115_000 },
-      "Data Scientist"           => { department: "Data",             min_usd: 115_000, max_usd: 175_000 },
-      "Sales Representative"     => { department: "Sales",            min_usd: 55_000,  max_usd: 90_000 },
-      "Account Executive"        => { department: "Sales",            min_usd: 80_000,  max_usd: 140_000 },
-      "Sales Manager"            => { department: "Sales",            min_usd: 110_000, max_usd: 170_000 },
-      "Marketing Specialist"     => { department: "Marketing",        min_usd: 60_000,  max_usd: 95_000 },
-      "Marketing Manager"        => { department: "Marketing",        min_usd: 100_000, max_usd: 150_000 },
-      "Accountant"               => { department: "Finance",          min_usd: 60_000,  max_usd: 95_000 },
-      "Financial Analyst"        => { department: "Finance",          min_usd: 75_000,  max_usd: 115_000 },
-      "HR Generalist"            => { department: "Human Resources",  min_usd: 60_000,  max_usd: 90_000 },
-      "Recruiter"                => { department: "Human Resources",  min_usd: 60_000,  max_usd: 100_000 },
-      "Support Specialist"       => { department: "Customer Support", min_usd: 40_000,  max_usd: 65_000 },
-      "Support Team Lead"        => { department: "Customer Support", min_usd: 60_000,  max_usd: 90_000 },
-      "Operations Manager"       => { department: "Operations",       min_usd: 85_000,  max_usd: 130_000 }
+      "Software Engineer"        => { department: "Engineering",      min_usd: 100_000, max_usd: 160_000, weight: 20 },
+      "Senior Software Engineer" => { department: "Engineering",      min_usd: 140_000, max_usd: 200_000, weight: 10 },
+      "Engineering Manager"      => { department: "Engineering",      min_usd: 170_000, max_usd: 240_000, weight: 3 },
+      "QA Engineer"              => { department: "Engineering",      min_usd: 80_000,  max_usd: 120_000, weight: 5 },
+      "DevOps Engineer"          => { department: "Engineering",      min_usd: 110_000, max_usd: 170_000, weight: 4 },
+      "Product Manager"          => { department: "Product",          min_usd: 120_000, max_usd: 180_000, weight: 4 },
+      "Product Designer"         => { department: "Product",          min_usd: 95_000,  max_usd: 150_000, weight: 3 },
+      "Data Analyst"             => { department: "Data",             min_usd: 75_000,  max_usd: 115_000, weight: 4 },
+      "Data Scientist"           => { department: "Data",             min_usd: 115_000, max_usd: 175_000, weight: 3 },
+      "Sales Representative"     => { department: "Sales",            min_usd: 55_000,  max_usd: 90_000, weight: 10 },
+      "Account Executive"        => { department: "Sales",            min_usd: 80_000,  max_usd: 140_000, weight: 6 },
+      "Sales Manager"            => { department: "Sales",            min_usd: 110_000, max_usd: 170_000, weight: 2 },
+      "Marketing Specialist"     => { department: "Marketing",        min_usd: 60_000,  max_usd: 95_000, weight: 4 },
+      "Marketing Manager"        => { department: "Marketing",        min_usd: 100_000, max_usd: 150_000, weight: 2 },
+      "Accountant"               => { department: "Finance",          min_usd: 60_000,  max_usd: 95_000, weight: 3 },
+      "Financial Analyst"        => { department: "Finance",          min_usd: 75_000,  max_usd: 115_000, weight: 2 },
+      "HR Generalist"            => { department: "Human Resources",  min_usd: 60_000,  max_usd: 90_000, weight: 2 },
+      "Recruiter"                => { department: "Human Resources",  min_usd: 60_000,  max_usd: 100_000, weight: 2 },
+      "Support Specialist"       => { department: "Customer Support", min_usd: 40_000,  max_usd: 65_000, weight: 10 },
+      "Support Team Lead"        => { department: "Customer Support", min_usd: 60_000,  max_usd: 90_000, weight: 2 },
+      "Operations Manager"       => { department: "Operations",       min_usd: 85_000,  max_usd: 130_000, weight: 2 }
     }.freeze
 
     FIRST_NAMES = %w[
