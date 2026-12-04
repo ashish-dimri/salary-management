@@ -13,6 +13,10 @@ class Employee < ApplicationRecord
   validates :salary, presence: true, numericality: { greater_than: 0 }
   validate :hire_date_cannot_be_in_the_future
 
+  def salary_in_usd
+    country.to_usd(salary)
+  end
+
   private
 
   def hire_date_cannot_be_in_the_future
