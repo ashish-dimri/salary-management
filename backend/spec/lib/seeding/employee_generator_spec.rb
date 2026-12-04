@@ -46,6 +46,12 @@ RSpec.describe Seeding::EmployeeGenerator do
     expect(counts.fetch("IN")).to be > 2 * counts.fetch("JP")
   end
 
+  it "makes common roles more frequent than senior ones" do
+    counts = generate(2_000).map { |attrs| attrs[:job_title] }.tally
+
+    expect(counts.fetch("Software Engineer")).to be > 3 * counts.fetch("Engineering Manager", 0)
+  end
+
   it "never hires anyone after today" do
     expect(generate(1_000).map { |attrs| attrs[:hire_date] }.max).to be <= today
   end
