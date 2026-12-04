@@ -63,4 +63,14 @@ RSpec.describe Country do
       expect(country.to_usd(BigDecimal("1234.56"))).to eq(BigDecimal("14.81"))
     end
   end
+
+  describe "deletion" do
+    it "cannot be deleted while employees belong to it" do
+      country = create(:country)
+      create(:employee, country: country)
+
+      expect(country.destroy).to be(false)
+      expect(country.errors[:base]).to be_present
+    end
+  end
 end
