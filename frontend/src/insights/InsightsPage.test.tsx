@@ -33,12 +33,21 @@ const indiaJobTitles = {
 
 const engineering = { department: 'Engineering', headcount: 3_500, payroll_usd: 350_000_000, avg_salary_usd: 100_000 }
 
+const usdDistribution = {
+  currency_code: 'USD',
+  bands: [
+    { min: 0, max: 50_000, headcount: 6_000 },
+    { min: 50_000, max: 100_000, headcount: 4_000 },
+  ],
+}
+
 describe('InsightsPage', () => {
   beforeEach(() => {
     server.use(
       http.get('*/api/v1/insights/overview', () => HttpResponse.json({ data: overview })),
       http.get('*/api/v1/insights/countries', () => HttpResponse.json({ data: [india] })),
       http.get('*/api/v1/insights/departments', () => HttpResponse.json({ data: [engineering] })),
+      http.get('*/api/v1/insights/distribution', () => HttpResponse.json({ data: usdDistribution })),
     )
   })
 
@@ -88,5 +97,16 @@ describe('InsightsPage', () => {
     expect(within(row).getByText('3,500')).toBeInTheDocument()
     expect(within(row).getByText('$350,000,000')).toBeInTheDocument()
     expect(within(row).getByText('$100,000')).toBeInTheDocument()
+  })
+
+  it('shows how many employees fall in each salary band across the organisation', async () => {
+    renderWithProviders(<InsightsPage />, { route: '/insights' })
+
+    const chart = await screen.findByRole('list', { name: 'Salary distribution (USD)' })
+    const bands = within(chart).getAllByRole('listitem')
+    expect(bands.map((band) => band.getAttribute('aria-label'))).toEqual([
+      '$0 – $50,000: 6,000 employees',
+      '$50,000 – $100,000: 4,000 employees',
+    ])
   })
 })
