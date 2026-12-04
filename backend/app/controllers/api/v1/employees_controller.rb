@@ -26,9 +26,12 @@ module Api
 
       def update
         employee = find_employee
-        employee.update!(employee_params)
 
-        render json: { data: EmployeeSerializer.new(employee).as_json }
+        if employee.update(employee_params)
+          render json: { data: EmployeeSerializer.new(employee).as_json }
+        else
+          render_validation_errors(employee)
+        end
       end
 
       private
