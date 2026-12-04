@@ -43,4 +43,16 @@ RSpec.describe "Session API", type: :request do
       expect(json["error"]).to eq("Not signed in")
     end
   end
+
+  describe "DELETE /api/v1/session" do
+    it "signs out" do
+      post "/api/v1/session", params: { email_address: "hr@acme.test", password: "correct horse battery" }
+
+      delete "/api/v1/session"
+      expect(response).to have_http_status(:no_content)
+
+      get "/api/v1/session"
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
 end
