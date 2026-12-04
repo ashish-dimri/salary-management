@@ -3,7 +3,7 @@
 class Country < ApplicationRecord
   self.primary_key = :code
 
-  has_many :employees, foreign_key: :country_code, inverse_of: :country
+  has_many :employees, foreign_key: :country_code, inverse_of: :country, dependent: :restrict_with_error
 
   normalizes :code, :currency_code, with: ->(value) { value.strip.upcase }
 
