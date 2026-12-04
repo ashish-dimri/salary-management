@@ -32,9 +32,7 @@ module Insights
     end
 
     def to_row(values)
-      row = COLUMNS.keys.zip(values).to_h
-      MONEY.each { |key| row[key] = row[key].to_f.round(2) }
-      row
+      Sql.to_row(COLUMNS.keys, values, money: MONEY)
     end
   end
 end
