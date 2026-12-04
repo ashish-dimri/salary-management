@@ -32,4 +32,13 @@ RSpec.describe Seeding::Seeder do
 
     expect(Employee.count).to eq(1)
   end
+
+  it "restores reference exchange rates on re-run" do
+    seed!
+    Country.find("IN").update!(usd_rate: BigDecimal("0.5"))
+
+    seed!
+
+    expect(Country.find("IN").usd_rate).to eq(BigDecimal("0.012"))
+  end
 end
