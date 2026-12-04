@@ -22,12 +22,29 @@ export type CountryStats = {
   median_salary_usd: number
 }
 
-function useInsight<T>(path: string) {
+export type JobTitleStats = {
+  job_title: string
+  headcount: number
+  min_salary: number
+  avg_salary: number
+  max_salary: number
+}
+
+export type CountryJobTitles = {
+  country_code: string
+  currency_code: string
+  job_titles: JobTitleStats[]
+}
+
+function useInsight<T>(path: string, { enabled = true } = {}) {
   return useQuery({
     queryKey: ['insights', path],
     queryFn: async () => (await apiRequest<{ data: T }>(`/api/v1/insights/${path}`)).data,
+    enabled,
   })
 }
 
 export const useOverview = () => useInsight<Overview>('overview')
 export const useCountryStats = () => useInsight<CountryStats[]>('countries')
+export const useCountryJobTitles = (countryCode: string | null) =>
+  useInsight<CountryJobTitles>(`countries/${countryCode}/job_titles`, { enabled: countryCode !== null })
