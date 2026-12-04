@@ -10,6 +10,7 @@ class EmployeeSearch
 
   def call
     scope = Employee.all
+    scope = apply_text_search(scope) if params[:q].present?
     records = scope.order(:full_name, :id).limit(DEFAULT_PER_PAGE)
 
     Result.new(records: records.to_a, total: scope.count, page: 1, per_page: DEFAULT_PER_PAGE)
@@ -18,4 +19,8 @@ class EmployeeSearch
   private
 
   attr_reader :params
+
+  def apply_text_search(scope)
+    scope.where("employees.full_name ILIKE :term", term: "%#{params[:q].strip}%")
+  end
 end
