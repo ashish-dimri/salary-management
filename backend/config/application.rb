@@ -40,5 +40,14 @@ module Backend
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # The SPA is served from the same origin, so a signed-in session lives in
+    # an encrypted, HTTP-only cookie. SameSite=Strict stops other sites from
+    # sending it, which is the CSRF protection for this same-origin app.
+    config.middleware.use ActionDispatch::Cookies
+    config.middleware.use ActionDispatch::Session::CookieStore,
+                          key: "_salary_management_session",
+                          same_site: :strict,
+                          secure: Rails.env.production?
   end
 end
