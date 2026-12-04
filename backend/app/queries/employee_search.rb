@@ -27,9 +27,11 @@ class EmployeeSearch
   def call
     scope = apply_filters(Employee.joins(:country))
     scope = apply_text_search(scope) if params[:q].present?
-    records = scope.order(Arel.sql("#{sort_column} #{direction}"), :id).limit(DEFAULT_PER_PAGE)
+    records = scope.order(Arel.sql("#{sort_column} #{direction}"), :id)
+                   .offset((page - 1) * per_page)
+                   .limit(per_page)
 
-    Result.new(records: records.to_a, total: scope.count, page: 1, per_page: DEFAULT_PER_PAGE)
+    Result.new(records: records.to_a, total: scope.count, page: page, per_page: per_page)
   end
 
   private
@@ -42,6 +44,15 @@ class EmployeeSearch
 
   def direction
     params[:direction].to_s.downcase == "desc" ? "DESC" : "ASC"
+  end
+
+  def page
+    [ params[:page].to_i, 1 ].max
+  end
+
+  def per_page
+    requested = params[:per_page].to_i
+    requested < 1 ? DEFAULT_PER_PAGE : requested
   end
 
   def apply_filters(scope)
