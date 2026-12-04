@@ -73,3 +73,26 @@ describe('Signing in', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password')
   })
 })
+
+describe('Signing out', () => {
+  it('signs out and returns to the sign-in page', async () => {
+    let signedInNow = true
+    server.use(
+      http.get('*/api/v1/session', () =>
+        signedInNow
+          ? HttpResponse.json({ data: { email_address: 'hr@acme.test' } })
+          : HttpResponse.json({ error: 'Not signed in' }, { status: 401 }),
+      ),
+      http.delete('*/api/v1/session', () => {
+        signedInNow = false
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const user = userEvent.setup()
+
+    renderWithProviders(<App />, { route: '/employees' })
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
+
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+  })
+})
