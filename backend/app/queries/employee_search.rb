@@ -26,7 +26,7 @@ class EmployeeSearch
   end
 
   def call
-    scope = apply_filters(Employee.joins(:country))
+    scope = apply_filters(Employee.joins(:country).includes(:country))
     scope = apply_text_search(scope) if params[:q].present?
     records = scope.order(Arel.sql("#{sort_column} #{direction}"), :id)
                    .offset((page - 1) * per_page)
