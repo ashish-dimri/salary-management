@@ -58,6 +58,14 @@ describe('EmployeesPage', () => {
     expect(within(row).getByText('$30,000')).toBeInTheDocument()
   })
 
+  it('says so when no employees match', async () => {
+    serveEmployees([])
+
+    renderWithProviders(<EmployeesPage />, { route: '/employees?q=nobody' })
+
+    expect(await screen.findByText('No employees match these filters.')).toBeInTheDocument()
+  })
+
   it('shows the total and moves between pages', async () => {
     const requests = serveEmployees([asha], 60)
     const user = userEvent.setup()
