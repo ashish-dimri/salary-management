@@ -3,5 +3,5 @@
 class Country < ApplicationRecord
   self.primary_key = :code
 
-  validates :code, presence: true, format: { with: /\A[A-Z]{2}\z/ }
+  validates :code, presence: true, uniqueness: true, format: { with: /\A[A-Z]{2}\z/ }
 end
