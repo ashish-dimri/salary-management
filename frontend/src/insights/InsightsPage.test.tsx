@@ -65,7 +65,7 @@ describe('InsightsPage', () => {
   it('compares pay by country in local currency and USD', async () => {
     renderWithProviders(<InsightsPage />, { route: '/insights' })
 
-    const row = (await screen.findByText('India')).closest('tr')!
+    const row = (await screen.findByRole('button', { name: 'India' })).closest('tr')!
     expect(within(row).getByText('2,000')).toBeInTheDocument()
     expect(within(row).getByText('₹2,100,000')).toBeInTheDocument()
     expect(within(row).getByText('$25,200')).toBeInTheDocument()

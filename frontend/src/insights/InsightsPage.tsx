@@ -1,4 +1,5 @@
-import { SimpleGrid, Stack, Title } from '@mantine/core'
+import { Group, Select, SimpleGrid, Stack, Title } from '@mantine/core'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { formatMoney } from '../lib/format'
 import { useCountryJobTitles, useCountryStats, useDepartmentStats, useDistribution, useOverview } from './api'
@@ -12,7 +13,8 @@ export function InsightsPage() {
   const { data: overview } = useOverview()
   const { data: countries } = useCountryStats()
   const { data: departments } = useDepartmentStats()
-  const { data: distribution } = useDistribution()
+  const [distributionCountry, setDistributionCountry] = useState<string | null>(null)
+  const { data: distribution } = useDistribution(distributionCountry)
 
   // The selected country is kept in the URL so a drill-down can be shared.
   const [searchParams, setSearchParams] = useSearchParams()
@@ -33,7 +35,18 @@ export function InsightsPage() {
           />
         </SimpleGrid>
       )}
-      <Title order={3}>Salary distribution</Title>
+      <Group justify="space-between" align="end">
+        <Title order={3}>Salary distribution</Title>
+        <Select
+          label="Distribution for"
+          placeholder="Whole organisation (USD)"
+          data={countries?.map((country) => ({ value: country.country_code, label: country.country_name })) ?? []}
+          value={distributionCountry}
+          onChange={setDistributionCountry}
+          clearable
+          w={240}
+        />
+      </Group>
       {distribution && <DistributionChart distribution={distribution} />}
       <Title order={3}>By country</Title>
       {countries && (

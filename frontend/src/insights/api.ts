@@ -63,4 +63,6 @@ export const useCountryStats = () => useInsight<CountryStats[]>('countries')
 export const useCountryJobTitles = (countryCode: string | null) =>
   useInsight<CountryJobTitles>(`countries/${countryCode}/job_titles`, { enabled: countryCode !== null })
 export const useDepartmentStats = () => useInsight<DepartmentStats[]>('departments')
-export const useDistribution = () => useInsight<Distribution>('distribution')
+// No country: the whole organisation in USD. A country: its local currency.
+export const useDistribution = (countryCode: string | null) =>
+  useInsight<Distribution>(countryCode ? `distribution?country=${countryCode}` : 'distribution')
