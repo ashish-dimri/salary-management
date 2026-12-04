@@ -127,4 +127,21 @@ describe('InsightsPage', () => {
     const chart = await screen.findByRole('list', { name: 'Salary distribution (INR)' })
     expect(within(chart).getByRole('listitem')).toHaveAttribute('aria-label', '₹0 – ₹1,000,000: 800 employees')
   })
+
+  it('says which fixed exchange rates the USD figures use', async () => {
+    server.use(
+      http.get('*/api/v1/lookups', () =>
+        HttpResponse.json({
+          data: {
+            countries: [{ code: 'IN', name: 'India', currency_code: 'INR', usd_rate: 0.012, rate_as_of: '2026-01-01' }],
+            departments: [],
+            job_titles: [],
+          },
+        }),
+      ),
+    )
+    renderWithProviders(<InsightsPage />, { route: '/insights' })
+
+    expect(await screen.findByText('USD figures use fixed exchange rates as of 1 January 2026.')).toBeInTheDocument()
+  })
 })
