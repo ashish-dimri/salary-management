@@ -5,5 +5,11 @@ RSpec.describe Employee do
     it "is valid with all attributes" do
       expect(build(:employee)).to be_valid
     end
+
+    %i[full_name email job_title department hire_date country].each do |attribute|
+      it "requires #{attribute}" do
+        expect(build(:employee, attribute => nil)).not_to be_valid
+      end
+    end
   end
 end
