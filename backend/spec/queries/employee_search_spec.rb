@@ -36,5 +36,9 @@ RSpec.describe EmployeeSearch do
     it "matches part of the name, ignoring case" do
       expect(search(q: "smi").records).to eq([ bob ])
     end
+
+    it "matches part of the email" do
+      expect(search(q: "chen@").records).to eq([ chen ])
+    end
   end
 end
