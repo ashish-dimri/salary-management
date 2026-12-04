@@ -50,4 +50,10 @@ RSpec.describe Employee do
       expect { employee.update_column(:country_code, "ZZ") }.to raise_error(ActiveRecord::InvalidForeignKey)
     end
   end
+
+  describe "normalization" do
+    it "lowercases and strips the email" do
+      expect(build(:employee, email: "  Asha.Rao@ACME.test ").email).to eq("asha.rao@acme.test")
+    end
+  end
 end
