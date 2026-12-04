@@ -109,4 +109,22 @@ describe('InsightsPage', () => {
       '$50,000 – $100,000: 4,000 employees',
     ])
   })
+
+  it('shows the salary distribution for one country in its local currency', async () => {
+    server.use(
+      http.get('*/api/v1/insights/distribution', ({ request }) =>
+        new URL(request.url).searchParams.get('country') === 'IN'
+          ? HttpResponse.json({ data: { currency_code: 'INR', bands: [{ min: 0, max: 1_000_000, headcount: 800 }] } })
+          : HttpResponse.json({ data: usdDistribution }),
+      ),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<InsightsPage />, { route: '/insights' })
+
+    await user.click(await screen.findByRole('combobox', { name: 'Distribution for' }))
+    await user.click(await screen.findByRole('option', { name: 'India' }))
+
+    const chart = await screen.findByRole('list', { name: 'Salary distribution (INR)' })
+    expect(within(chart).getByRole('listitem')).toHaveAttribute('aria-label', '₹0 – ₹1,000,000: 800 employees')
+  })
 })
