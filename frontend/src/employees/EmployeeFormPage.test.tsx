@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { renderWithProviders } from '../test/render'
@@ -138,6 +138,31 @@ describe('EmployeeFormPage editing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Employee list' })).toBeInTheDocument()
     expect(patched).toMatchObject({ employee: { full_name: 'Asha Rao', salary: 2800000 } })
+  })
+
+  it('returns to the list as soon as the save succeeds, without waiting for data to reload', async () => {
+    let saved = false
+    server.use(
+      http.patch('*/api/v1/employees/7', () => {
+        saved = true
+        return HttpResponse.json({ data: { id: 7 } })
+      }),
+      http.get('*/api/v1/employees/7', async () => {
+        if (saved) await delay('infinite')
+        return undefined
+      }),
+      http.get('*/api/v1/lookups', async () => {
+        if (saved) await delay('infinite')
+        return HttpResponse.json({ data: lookups })
+      }),
+    )
+    const user = userEvent.setup()
+
+    renderForm('/employees/7/edit')
+    await screen.findByRole('heading', { name: 'Edit Asha Rao' })
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByRole('heading', { name: 'Employee list' })).toBeInTheDocument()
   })
 
   it('deletes the employee after confirmation', async () => {
