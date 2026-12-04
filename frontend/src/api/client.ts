@@ -22,7 +22,8 @@ export async function apiRequest<T>(path: string, { method = 'GET', body }: Requ
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
-  const data: unknown = await response.json()
+  // 204 No Content (e.g. DELETE) has no body to parse.
+  const data: unknown = response.status === 204 ? undefined : await response.json()
 
   if (!response.ok) throw new ApiError(response.status, data)
 
