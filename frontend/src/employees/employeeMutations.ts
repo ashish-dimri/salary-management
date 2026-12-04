@@ -16,7 +16,15 @@ export function useDeleteEmployee(id: string) {
 
   return useMutation({
     mutationFn: () => apiRequest(`/api/v1/employees/${id}`, { method: 'DELETE' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['employees'] }),
+    // The deleted employee is dropped from the cache rather than refetched:
+    // asking for it again could only return 404. Lists are refreshed.
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ['employees', id], exact: true })
+      return queryClient.invalidateQueries({
+        queryKey: ['employees'],
+        predicate: (query) => query.queryKey[1] !== id,
+      })
+    },
   })
 }
 
