@@ -1,0 +1,34 @@
+require "rails_helper"
+
+RSpec.describe EmployeeSearch do
+  let!(:india) { create(:country, code: "IN", name: "India", currency_code: "INR", usd_rate: BigDecimal("0.012")) }
+  let!(:usa) { create(:country, code: "US", name: "United States", currency_code: "USD", usd_rate: BigDecimal("1")) }
+
+  let!(:asha) do
+    create(:employee, full_name: "Asha Rao", email: "asha@acme.test", country: india,
+                      job_title: "Software Engineer", department: "Engineering", salary: 2_500_000)
+  end
+  let!(:bob) do
+    create(:employee, full_name: "Bob Smith", email: "bob@acme.test", country: usa,
+                      job_title: "Software Engineer", department: "Engineering", salary: 150_000)
+  end
+  let!(:chen) do
+    create(:employee, full_name: "Chen Li", email: "chen@acme.test", country: usa,
+                      job_title: "Accountant", department: "Finance", salary: 90_000)
+  end
+
+  def search(params = {})
+    described_class.new(params).call
+  end
+
+  describe "defaults" do
+    it "returns all employees ordered by name, first page" do
+      result = search
+
+      expect(result.records).to eq([ asha, bob, chen ])
+      expect(result.total).to eq(3)
+      expect(result.page).to eq(1)
+      expect(result.per_page).to eq(25)
+    end
+  end
+end
