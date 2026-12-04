@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_091446) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_091519) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -22,5 +22,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_091446) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.check_constraint "usd_rate > 0::numeric", name: "countries_usd_rate_positive"
+  end
+
+  create_table "employees", force: :cascade do |t|
+    t.string "full_name", null: false
+    t.string "email", null: false
+    t.string "job_title", null: false
+    t.string "department", null: false
+    t.string "country_code", limit: 2, null: false
+    t.decimal "salary", precision: 12, scale: 2, null: false
+    t.date "hire_date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 end

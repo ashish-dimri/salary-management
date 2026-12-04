@@ -3,6 +3,8 @@
 class Country < ApplicationRecord
   self.primary_key = :code
 
+  has_many :employees, foreign_key: :country_code, inverse_of: :country
+
   normalizes :code, :currency_code, with: ->(value) { value.strip.upcase }
 
   validates :code, presence: true, uniqueness: true, format: { with: /\A[A-Z]{2}\z/ }
