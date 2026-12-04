@@ -19,11 +19,15 @@ module Insights
         Arel.sql("MAX(#{expression})")
       )
 
-      headcount, *money = values
-      { currency_code: currency_code, headcount: headcount }.merge(MONEY.zip(money.map { |amount| amount&.to_f&.round(2) }).to_h)
+      headcount, *amounts = values
+      { currency_code: currency_code, headcount: headcount }.merge(MONEY.zip(amounts.map { |amount| round(amount) }).to_h)
     end
 
     private
+
+    def round(amount)
+      amount&.to_f&.round(2)
+    end
 
     # One country: its local currency, the numbers HR knows. Otherwise the
     # set may mix currencies, so everything is converted to USD.
