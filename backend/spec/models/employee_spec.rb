@@ -27,5 +27,9 @@ RSpec.describe Employee do
       expect(build(:employee, salary: 0)).not_to be_valid
       expect(build(:employee, salary: -100)).not_to be_valid
     end
+
+    it "rejects a hire date in the future" do
+      expect(build(:employee, hire_date: Date.current + 1)).not_to be_valid
+    end
   end
 end
