@@ -54,4 +54,13 @@ RSpec.describe Country do
       expect(country.currency_code).to eq("INR")
     end
   end
+
+  describe "#to_usd" do
+    it "converts a local amount to USD rounded to cents" do
+      country = build(:country, usd_rate: BigDecimal("0.012"))
+
+      expect(country.to_usd(BigDecimal("2500000"))).to eq(BigDecimal("30000.00"))
+      expect(country.to_usd(BigDecimal("1234.56"))).to eq(BigDecimal("14.81"))
+    end
+  end
 end
