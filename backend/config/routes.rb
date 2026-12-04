@@ -4,7 +4,7 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      resource :session, only: :create
+      resource :session, only: %i[create show]
       resources :employees, only: %i[index show create update destroy]
       resource :lookups, only: :show
 

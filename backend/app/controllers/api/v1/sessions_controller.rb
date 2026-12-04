@@ -1,6 +1,12 @@
 module Api
   module V1
     class SessionsController < BaseController
+      before_action :require_sign_in, only: :show
+
+      def show
+        render json: { data: { email_address: current_user.email_address } }
+      end
+
       def create
         user = User.find_by(email_address: params[:email_address].to_s.strip.downcase)
         unless user&.authenticate(params[:password].to_s)
