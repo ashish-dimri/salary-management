@@ -33,4 +33,12 @@ RSpec.describe Country do
       expect(build(:country, usd_rate: -1)).not_to be_valid
     end
   end
+
+  describe "database constraints" do
+    it "rejects a non-positive rate even when model validations are skipped" do
+      country = create(:country)
+
+      expect { country.update_column(:usd_rate, 0) }.to raise_error(ActiveRecord::CheckViolation)
+    end
+  end
 end
