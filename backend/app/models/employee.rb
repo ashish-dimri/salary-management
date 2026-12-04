@@ -2,4 +2,6 @@
 # currency of the country they are employed in.
 class Employee < ApplicationRecord
   belongs_to :country, foreign_key: :country_code, inverse_of: :employees
+
+  validates :full_name, :email, :job_title, :department, :hire_date, presence: true
 end
