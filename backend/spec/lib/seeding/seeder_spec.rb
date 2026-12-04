@@ -41,4 +41,16 @@ RSpec.describe Seeding::Seeder do
 
     expect(Country.find("IN").usd_rate).to eq(BigDecimal("0.012"))
   end
+
+  describe "HR user" do
+    def seed_with(email:, password:)
+      described_class.new(employee_count: 0, hr_email: email, hr_password: password).call
+    end
+
+    it "creates the HR user from the given credentials" do
+      seed_with(email: "hr@acme.test", password: "a long secret phrase")
+
+      expect(User.find_by(email_address: "hr@acme.test")&.authenticate("a long secret phrase")).to be_truthy
+    end
+  end
 end
