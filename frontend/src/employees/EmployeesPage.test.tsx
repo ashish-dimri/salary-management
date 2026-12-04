@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '../test/render'
@@ -42,5 +43,17 @@ describe('EmployeesPage', () => {
     expect(within(row).getByText('India')).toBeInTheDocument()
     expect(within(row).getByText('₹2,500,000')).toBeInTheDocument()
     expect(within(row).getByText('$30,000')).toBeInTheDocument()
+  })
+
+  it('shows the total and moves between pages', async () => {
+    const requests = serveEmployees([asha], 60)
+    const user = userEvent.setup()
+
+    renderWithProviders(<EmployeesPage />, { route: '/employees' })
+
+    expect(await screen.findByText('60 employees')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '2' }))
+
+    await waitFor(() => expect(requests.at(-1)?.get('page')).toBe('2'))
   })
 })
