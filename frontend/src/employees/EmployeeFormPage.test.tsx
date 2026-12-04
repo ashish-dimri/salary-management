@@ -160,4 +160,29 @@ describe('EmployeeFormPage editing', () => {
     expect(await screen.findByRole('heading', { name: 'Employee list' })).toBeInTheDocument()
     expect(deleted).toBe(true)
   })
+
+  it('never asks the API for an employee it has just deleted', async () => {
+    let deleted = false
+    let requestsAfterDelete = 0
+    server.use(
+      http.delete('*/api/v1/employees/7', () => {
+        deleted = true
+        return new HttpResponse(null, { status: 204 })
+      }),
+      http.get('*/api/v1/employees/7', () => {
+        if (!deleted) return undefined
+        requestsAfterDelete += 1
+        return HttpResponse.json({ error: 'Not found' }, { status: 404 })
+      }),
+    )
+    const user = userEvent.setup()
+
+    renderForm('/employees/7/edit')
+    await user.click(await screen.findByRole('button', { name: 'Delete employee' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Delete Asha Rao?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
+
+    expect(await screen.findByRole('heading', { name: 'Employee list' })).toBeInTheDocument()
+    expect(requestsAfterDelete).toBe(0)
+  })
 })
