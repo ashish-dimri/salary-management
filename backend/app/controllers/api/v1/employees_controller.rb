@@ -24,6 +24,13 @@ module Api
         end
       end
 
+      def update
+        employee = find_employee
+        employee.update!(employee_params)
+
+        render json: { data: EmployeeSerializer.new(employee).as_json }
+      end
+
       private
 
       def employee_params
