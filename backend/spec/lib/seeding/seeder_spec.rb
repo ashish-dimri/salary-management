@@ -53,6 +53,14 @@ RSpec.describe Seeding::Seeder do
       expect(User.find_by(email_address: "hr@acme.test")&.authenticate("a long secret phrase")).to be_truthy
     end
 
+    it "updates the password on re-run, so credentials can be rotated" do
+      seed_with(email: "hr@acme.test", password: "a long secret phrase")
+      seed_with(email: "hr@acme.test", password: "a brand new phrase")
+
+      expect(User.count).to eq(1)
+      expect(User.sole.authenticate("a brand new phrase")).to be_truthy
+    end
+
     it "skips the HR user when no credentials are provided" do
       seed_with(email: nil, password: nil)
 
