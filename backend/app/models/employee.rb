@@ -8,4 +8,13 @@ class Employee < ApplicationRecord
                     format: { with: URI::MailTo::EMAIL_REGEXP },
                     uniqueness: { case_sensitive: false }
   validates :salary, presence: true, numericality: { greater_than: 0 }
+  validate :hire_date_cannot_be_in_the_future
+
+  private
+
+  def hire_date_cannot_be_in_the_future
+    return if hire_date.blank? || hire_date <= Date.current
+
+    errors.add(:hire_date, "can't be in the future")
+  end
 end
