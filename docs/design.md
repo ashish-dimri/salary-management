@@ -58,7 +58,7 @@ erDiagram
 | `job_title` and `department` are **plain strings** | HR can add a new title without a schema change. The UI suggests existing values to keep naming consistent. *Trade-off:* typos could split groups. Lookup tables would fix that, but they're heavier than this scope needs. |
 | Database-level constraints | `NOT NULL`, a unique index on `lower(email)`, `CHECK (salary > 0)`. Data stays valid even if application validation is bypassed. |
 
-**Indexes:** `lower(email)` (unique), `country_code`, `(country_code, job_title)`, `department`, `salary`.
+**Indexes:** `lower(email)` (unique), `country_code`, `(country_code, job_title)`, `department`, `full_name` (default sort). Salary sorting uses a computed USD expression, so a plain `salary` index would not help it.
 
 ## 3. API (`/api/v1`, JSON)
 
@@ -81,7 +81,7 @@ erDiagram
 - **Thin controllers.** They parse params, call a model or query object, and render JSON.
 - **Query objects** hold read logic: `EmployeeSearch` (filter, search, sort, paginate) and one class per insight under `Insights::`. Each is small, has one job, and can be tested without HTTP.
 - **Plain serializer objects** (no gem) control the JSON shape explicitly.
-- **Authentication** uses the Rails 8 authentication generator: `has_secure_password` with a cookie-based session. Frontend and API share an origin, so no tokens or CORS are needed. The HR user's credentials come from environment variables during seeding.
+- **Authentication** is built by hand, test-first, rather than with the Rails 8 authentication generator, which would add a password-reset mailer and HTML views this API doesn't need. It uses `has_secure_password` (bcrypt) and an encrypted, HTTP-only session cookie. Frontend and API share an origin, so no tokens or CORS are needed, and the cookie is `SameSite=Strict`, which stops other sites from sending it (CSRF protection). Every endpoint requires sign-in by default; only signing in and out opt out. The HR user's credentials come from environment variables during seeding, so no password is committed.
 
 ## 5. Insights Computation
 
@@ -97,10 +97,10 @@ At 10,000 rows these queries take milliseconds, so no caching is added. *At much
 
 | Concern | Approach |
 |---|---|
-| Listing | Server-side offset pagination (default 25, max 100). Only needed columns are selected. |
+| Listing | Server-side offset pagination (default 25, max 100), with countries preloaded so a page costs a fixed number of queries. |
 | Search | `ILIKE` on name and email. A sequential scan over 10k rows is a few ms. *At much larger scale:* a `pg_trgm` GIN index or keyset pagination. |
 | Filters and sort | Backed by the indexes above. |
-| Seeding | `insert_all` in batches of 1,000, aiming for a few seconds, not minutes. |
+| Seeding | `insert_all` in batches of 1,000. 10,000 employees load in under a second locally. |
 | Insights | Database aggregation, with only small result sets sent to the client. |
 
 ## 7. Seed Data
