@@ -86,4 +86,15 @@ RSpec.describe EmployeeSearch do
       expect(search(sort: "full_name", direction: "sideways").records).to eq([ asha, bob, chen ])
     end
   end
+
+  describe "pagination" do
+    it "returns the requested page" do
+      result = search(page: 2, per_page: 2)
+
+      expect(result.records).to eq([ chen ])
+      expect(result.total).to eq(3)
+      expect(result.page).to eq(2)
+      expect(result.per_page).to eq(2)
+    end
+  end
 end
