@@ -104,4 +104,14 @@ RSpec.describe "Employees API", type: :request do
       expect(Employee.find_by(email: "bob@acme.test").id).not_to eq(999_999)
     end
   end
+
+  describe "PATCH /api/v1/employees/:id" do
+    it "updates the salary" do
+      patch "/api/v1/employees/#{asha.id}", params: { employee: { salary: "2800000" } }
+
+      expect(response).to have_http_status(:ok)
+      expect(asha.reload.salary).to eq(2_800_000)
+      expect(json["data"]["salary"]).to eq(2_800_000.0)
+    end
+  end
 end
