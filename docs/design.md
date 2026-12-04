@@ -73,6 +73,7 @@ erDiagram
 | `GET /insights/countries/:code/job_titles` | Per job title within a country: headcount, min/avg/max |
 | `GET /insights/departments` | Per department: headcount and payroll cost (USD) |
 | `GET /insights/distribution?country=XX` | Employee count per salary band (organisation-wide in USD, or for one country) |
+| `GET /insights/summary?country=&department=&job_title=&q=` | Headcount, average, median, min, max for the employees matching the list's filters (local currency for one country, else USD) |
 
 **Conventions:** lists return `{ data, meta: { page, per_page, total } }`. Validation errors return `422 { errors: { field: [messages] } }`. Unauthenticated requests get `401`, missing records get `404`.
 
@@ -90,6 +91,7 @@ All aggregation happens **in PostgreSQL, in one query per insight**. Nothing is 
 - USD conversion: `employees.salary * countries.usd_rate` via a join.
 - Median: `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ...)`.
 - Distribution: `WIDTH_BUCKET` over the salary range, giving 10 equal-width bands. Bands are in USD for the organisation-wide view and in local currency for a single country, so HR sees familiar numbers.
+- Pay summary: reuses `EmployeeSearch#scope`, so the numbers always describe exactly the employees the list shows; one aggregate query on top of it.
 
 At 10,000 rows these queries take milliseconds, so no caching is added. *At much larger scale:* materialised views refreshed on write, or pre-aggregated tables.
 
@@ -112,7 +114,7 @@ At 10,000 rows these queries take milliseconds, so no caching is added. *At much
 ## 8. Frontend
 
 - **Stack:** React, TypeScript, Vite, React Router, TanStack Query for server state (caching, loading and error states), and Mantine as the component library (tables, forms, and charts through `@mantine/charts`).
-- **Pages:** Login · Employees (list, search, filters, sort, pagination) · Add/Edit employee · Insights (overview cards, country table with job-title drill-down, department table, distribution chart).
+- **Pages:** Login · Employees (list, search, filters, sort, pagination, pay summary for the current filters) · Add/Edit employee · Insights (overview cards, country table with job-title drill-down, department table, distribution chart).
 - A **typed API client** is the single place that knows URLs and response shapes.
 
 ## 9. Testing Strategy
