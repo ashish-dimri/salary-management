@@ -114,7 +114,7 @@ At 10,000 rows these queries take milliseconds, so no caching is added. *At much
 ## 8. Frontend
 
 - **Stack:** React, TypeScript, Vite, React Router, TanStack Query for server state (caching, loading and error states), and Mantine as the component library (tables, forms, and charts through `@mantine/charts`).
-- **Pages:** Login · Employees (list, search, filters, sort, pagination, pay summary for the current filters) · Add/Edit employee · Insights (overview cards, country table with job-title drill-down, department table, distribution chart).
+- **Pages:** Login · Employees (list, search, filters, sort, pagination, pay summary for the current filters) · Add/Edit employee · Insights (overview cards, pay for any group, country table with job-title drill-down, department table, distribution chart).
 - A **typed API client** is the single place that knows URLs and response shapes.
 
 ## 9. Testing Strategy
