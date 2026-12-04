@@ -92,3 +92,51 @@ describe('EmployeeFormPage validation', () => {
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
   })
 })
+
+describe('EmployeeFormPage editing', () => {
+  beforeEach(() => {
+    server.use(
+      http.get('*/api/v1/lookups', () => HttpResponse.json({ data: lookups })),
+      http.get('*/api/v1/employees/7', () =>
+        HttpResponse.json({
+          data: {
+            id: 7,
+            full_name: 'Asha Rao',
+            email: 'asha@acme.test',
+            job_title: 'Software Engineer',
+            department: 'Engineering',
+            country_code: 'IN',
+            country_name: 'India',
+            currency_code: 'INR',
+            salary: 2500000,
+            salary_usd: 30000,
+            hire_date: '2022-04-01',
+          },
+        }),
+      ),
+    )
+  })
+
+  it('loads the employee and saves a salary change', async () => {
+    let patched: unknown
+    server.use(
+      http.patch('*/api/v1/employees/7', async ({ request }) => {
+        patched = await request.json()
+        return HttpResponse.json({ data: { id: 7 } })
+      }),
+    )
+    const user = userEvent.setup()
+
+    renderForm('/employees/7/edit')
+    expect(await screen.findByRole('heading', { name: 'Edit Asha Rao' })).toBeInTheDocument()
+    const salary = await screen.findByLabelText('Annual salary (INR)')
+    expect(salary).toHaveValue('2,500,000')
+
+    await user.clear(salary)
+    await user.type(salary, '2800000')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByRole('heading', { name: 'Employee list' })).toBeInTheDocument()
+    expect(patched).toMatchObject({ employee: { full_name: 'Asha Rao', salary: 2800000 } })
+  })
+})
