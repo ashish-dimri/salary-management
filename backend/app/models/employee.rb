@@ -7,4 +7,5 @@ class Employee < ApplicationRecord
   validates :email, presence: true,
                     format: { with: URI::MailTo::EMAIL_REGEXP },
                     uniqueness: { case_sensitive: false }
+  validates :salary, presence: true, numericality: { greater_than: 0 }
 end
