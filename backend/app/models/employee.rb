@@ -4,6 +4,7 @@ class Employee < ApplicationRecord
   belongs_to :country, foreign_key: :country_code, inverse_of: :employees
 
   normalizes :email, with: ->(value) { value.strip.downcase }
+  normalizes :full_name, :job_title, :department, with: ->(value) { value.squish }
 
   validates :full_name, :job_title, :department, :hire_date, presence: true
   validates :email, presence: true,
