@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { renderWithProviders } from '../test/render'
@@ -20,6 +21,14 @@ const india = {
   max_salary_usd: 108_000,
   avg_salary_usd: 28_800,
   median_salary_usd: 25_200,
+}
+
+const indiaJobTitles = {
+  country_code: 'IN',
+  currency_code: 'INR',
+  job_titles: [
+    { job_title: 'Software Engineer', headcount: 400, min_salary: 900_000, avg_salary: 2_700_000, max_salary: 6_000_000 },
+  ],
 }
 
 describe('InsightsPage', () => {
@@ -50,5 +59,22 @@ describe('InsightsPage', () => {
     expect(within(row).getByText('$25,200')).toBeInTheDocument()
     expect(within(row).getByText('$28,800')).toBeInTheDocument()
     expect(within(row).getByText('₹300,000 – ₹9,000,000')).toBeInTheDocument()
+  })
+
+  it('breaks a country down by job title in its local currency', async () => {
+    server.use(
+      http.get('*/api/v1/insights/countries/IN/job_titles', () => HttpResponse.json({ data: indiaJobTitles })),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<InsightsPage />, { route: '/insights' })
+
+    await user.click(await screen.findByRole('button', { name: 'India' }))
+
+    expect(await screen.findByRole('heading', { name: 'Job titles in India' })).toBeInTheDocument()
+    const row = screen.getByText('Software Engineer').closest('tr')!
+    expect(within(row).getByText('400')).toBeInTheDocument()
+    expect(within(row).getByText('₹900,000')).toBeInTheDocument()
+    expect(within(row).getByText('₹2,700,000')).toBeInTheDocument()
+    expect(within(row).getByText('₹6,000,000')).toBeInTheDocument()
   })
 })
