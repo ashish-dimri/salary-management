@@ -1,0 +1,22 @@
+# Local development database only. The app itself runs natively (rails s / vite).
+# No password is stored here: the port is bound to 127.0.0.1 (this machine only)
+# and local connections are trusted. Production credentials come from
+# DATABASE_URL and are never committed.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
