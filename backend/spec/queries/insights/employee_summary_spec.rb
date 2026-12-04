@@ -28,4 +28,11 @@ RSpec.describe Insights::EmployeeSummary do
     expect(result[:avg_salary]).to eq(90_000.0)
     expect(result[:max_salary]).to eq(150_000.0)
   end
+
+  it "uses the country's own currency when filtered to one country" do
+    expect(summary(country: "IN")).to eq(
+      currency_code: "INR", headcount: 1,
+      avg_salary: 2_500_000.0, median_salary: 2_500_000.0, min_salary: 2_500_000.0, max_salary: 2_500_000.0
+    )
+  end
 end
