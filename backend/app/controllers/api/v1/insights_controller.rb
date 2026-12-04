@@ -21,6 +21,12 @@ module Api
       def distribution
         render json: { data: Insights::Distribution.new(country: params[:country]).call }
       end
+
+      # Takes the employee list's filters, so the numbers match what is listed.
+      def summary
+        filters = params.permit(:q, :country, :department, :job_title).to_h.symbolize_keys
+        render json: { data: Insights::EmployeeSummary.new(filters).call }
+      end
     end
   end
 end
