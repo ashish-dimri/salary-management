@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router'
 import { useLookups } from '../api/lookups'
 import { formatMoney } from '../lib/format'
 import { useEmployees } from './api'
+import { SortableHeader } from './SortableHeader'
 
 export function EmployeesPage() {
   // List state lives in the URL, so a filtered view can be bookmarked,
@@ -23,6 +24,12 @@ export function EmployeesPage() {
     const next: Record<string, string> = { ...query, ...changes } as Record<string, string>
     delete next.page
     setSearchParams(Object.fromEntries(Object.entries(next).filter(([, value]) => value)))
+  }
+
+  const sortProps = {
+    sort: query.sort,
+    direction: query.direction,
+    onSort: (column: string, direction: 'asc' | 'desc') => updateQuery({ sort: column, direction }),
   }
 
   // Debounced so typing a name sends one request, not one per keystroke.
@@ -84,7 +91,9 @@ export function EmployeesPage() {
               <Table.Th>Department</Table.Th>
               <Table.Th>Country</Table.Th>
               <Table.Th ta="right">Salary</Table.Th>
-              <Table.Th ta="right">Salary (USD)</Table.Th>
+              <SortableHeader column="salary" align="right" {...sortProps}>
+                Salary (USD)
+              </SortableHeader>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
