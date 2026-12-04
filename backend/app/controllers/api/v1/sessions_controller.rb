@@ -17,6 +17,11 @@ module Api
         session[:user_id] = user.id
         render json: { data: { email_address: user.email_address } }
       end
+
+      def destroy
+        reset_session
+        head :no_content
+      end
     end
   end
 end
