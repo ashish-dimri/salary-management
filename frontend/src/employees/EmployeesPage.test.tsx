@@ -85,6 +85,7 @@ describe('EmployeesPage', () => {
     renderWithProviders(<EmployeesPage />, { route: '/employees?q=nobody' })
 
     expect(await screen.findByText('No employees match these filters.')).toBeInTheDocument()
+    expect(screen.queryByText('Average salary')).not.toBeInTheDocument()
   })
 
   it('shows the total and moves between pages', async () => {
