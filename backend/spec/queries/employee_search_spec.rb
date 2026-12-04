@@ -51,6 +51,10 @@ RSpec.describe EmployeeSearch do
       expect(search(country: "US").records).to contain_exactly(bob, chen)
     end
 
+    it "filters by department" do
+      expect(search(department: "Finance").records).to eq([ chen ])
+    end
+
     it "ignores blank filters" do
       expect(search(country: "", department: nil).total).to eq(3)
     end
