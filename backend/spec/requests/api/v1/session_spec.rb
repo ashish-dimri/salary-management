@@ -25,4 +25,22 @@ RSpec.describe "Session API", type: :request do
       expect(json["error"]).to eq("Invalid email or password")
     end
   end
+
+  describe "GET /api/v1/session" do
+    it "returns the signed-in user" do
+      post "/api/v1/session", params: { email_address: "hr@acme.test", password: "correct horse battery" }
+
+      get "/api/v1/session"
+
+      expect(response).to have_http_status(:ok)
+      expect(json["data"]).to eq("email_address" => "hr@acme.test")
+    end
+
+    it "returns 401 when nobody is signed in" do
+      get "/api/v1/session"
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(json["error"]).to eq("Not signed in")
+    end
+  end
 end
