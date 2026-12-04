@@ -12,6 +12,7 @@ class EmployeeSearch
     scope = Employee.all
     scope = scope.where(country_code: params[:country]) if params[:country].present?
     scope = scope.where(department: params[:department]) if params[:department].present?
+    scope = scope.where(job_title: params[:job_title]) if params[:job_title].present?
     scope = apply_text_search(scope) if params[:q].present?
     records = scope.order(:full_name, :id).limit(DEFAULT_PER_PAGE)
 
