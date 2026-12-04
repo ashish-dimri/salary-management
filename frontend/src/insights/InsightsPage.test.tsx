@@ -200,5 +200,9 @@ describe('InsightsPage', () => {
     expect(within(group).getByText('$138,800')).toBeInTheDocument()
     expect(within(group).getByText('$82,500 – $234,000')).toBeInTheDocument()
     expect(Object.fromEntries(summaryRequests.at(-1)!)).toEqual({ country: 'US', department: 'Engineering' })
+    expect(within(group).getByRole('link', { name: 'View these 1,000 employees' })).toHaveAttribute(
+      'href',
+      '/employees?country=US&department=Engineering',
+    )
   })
 })
