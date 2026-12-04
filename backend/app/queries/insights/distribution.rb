@@ -15,8 +15,12 @@ module Insights
 
     private
 
+    # WIDTH_BUCKET puts a value equal to the upper bound into an overflow
+    # bucket (BAND_COUNT + 1); LEAST folds it into the top band.
     def band_counts(scope, expression, min, max)
-      bucket = Employee.sanitize_sql_array([ "WIDTH_BUCKET(#{expression}, ?, ?, ?)", min, max, BAND_COUNT ])
+      bucket = Employee.sanitize_sql_array(
+        [ "LEAST(WIDTH_BUCKET(#{expression}, ?, ?, ?), ?)", min, max, BAND_COUNT, BAND_COUNT ]
+      )
       scope.group(Arel.sql(bucket)).count
     end
 
