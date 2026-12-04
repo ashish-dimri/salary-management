@@ -157,4 +157,48 @@ describe('InsightsPage', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
+
+  it('answers pay questions for a chosen group, such as Engineering in the US', async () => {
+    const summaryRequests: URLSearchParams[] = []
+    server.use(
+      http.get('*/api/v1/lookups', () =>
+        HttpResponse.json({
+          data: {
+            countries: [
+              { code: 'US', name: 'United States', currency_code: 'USD', usd_rate: 1, rate_as_of: '2026-01-01' },
+            ],
+            departments: ['Engineering', 'Finance'],
+            job_titles: ['Software Engineer'],
+          },
+        }),
+      ),
+      http.get('*/api/v1/insights/summary', ({ request }) => {
+        summaryRequests.push(new URL(request.url).searchParams)
+        return HttpResponse.json({
+          data: {
+            currency_code: 'USD',
+            headcount: 1_000,
+            avg_salary: 142_759,
+            median_salary: 138_800,
+            min_salary: 82_500,
+            max_salary: 234_000,
+          },
+        })
+      }),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<InsightsPage />, { route: '/insights' })
+
+    const group = await screen.findByRole('region', { name: 'Pay for a group' })
+    await user.click(within(group).getByRole('combobox', { name: 'Country' }))
+    await user.click(await screen.findByRole('option', { name: 'United States' }))
+    await user.click(within(group).getByRole('combobox', { name: 'Department' }))
+    await user.click(await screen.findByRole('option', { name: 'Engineering' }))
+
+    const average = (await within(group).findByText('Average salary')).closest('[data-stat]') as HTMLElement
+    expect(within(average).getByText('$142,759')).toBeInTheDocument()
+    expect(within(group).getByText('$138,800')).toBeInTheDocument()
+    expect(within(group).getByText('$82,500 – $234,000')).toBeInTheDocument()
+    expect(Object.fromEntries(summaryRequests.at(-1)!)).toEqual({ country: 'US', department: 'Engineering' })
+  })
 })
