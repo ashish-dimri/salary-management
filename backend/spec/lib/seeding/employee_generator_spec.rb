@@ -24,6 +24,14 @@ RSpec.describe Seeding::EmployeeGenerator do
     end
   end
 
+  it "is deterministic for the same seed" do
+    expect(generate(200, seed: 7)).to eq(generate(200, seed: 7))
+  end
+
+  it "differs for a different seed" do
+    expect(generate(200, seed: 7)).not_to eq(generate(200, seed: 8))
+  end
+
   it "never hires anyone after today" do
     expect(generate(1_000).map { |attrs| attrs[:hire_date] }.max).to be <= today
   end
