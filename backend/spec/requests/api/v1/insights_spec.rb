@@ -44,4 +44,13 @@ RSpec.describe "Insights API", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe "GET /api/v1/insights/departments" do
+    it "returns payroll per department" do
+      get "/api/v1/insights/departments"
+
+      expect(response).to have_http_status(:ok)
+      expect(json["data"].first).to include("department" => "Engineering", "headcount" => 2, "payroll_usd" => 180_000.0)
+    end
+  end
 end
