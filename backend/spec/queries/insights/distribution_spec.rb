@@ -54,4 +54,10 @@ RSpec.describe Insights::Distribution do
       expect(described_class.new.call[:bands]).to eq([ { min: 50_000.0, max: 50_000.0, headcount: 3 } ])
     end
   end
+
+  context "with no employees" do
+    it "returns no bands" do
+      expect(described_class.new.call).to eq(currency_code: "USD", bands: [])
+    end
+  end
 end
