@@ -4,5 +4,7 @@ class Employee < ApplicationRecord
   belongs_to :country, foreign_key: :country_code, inverse_of: :employees
 
   validates :full_name, :job_title, :department, :hire_date, presence: true
-  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, presence: true,
+                    format: { with: URI::MailTo::EMAIL_REGEXP },
+                    uniqueness: { case_sensitive: false }
 end
