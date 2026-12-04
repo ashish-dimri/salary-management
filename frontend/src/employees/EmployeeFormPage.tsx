@@ -1,11 +1,11 @@
-import { Autocomplete, Button, Center, Group, Loader, NumberInput, Paper, Select, Stack, TextInput, Title } from '@mantine/core'
+import { Autocomplete, Button, Center, Group, Loader, Modal, NumberInput, Paper, Select, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { useLookups } from '../api/lookups'
 import type { Employee } from '../api/types'
 import { useEmployee } from './api'
-import { useSaveEmployee, type EmployeeInput } from './employeeMutations'
+import { useDeleteEmployee, useSaveEmployee, type EmployeeInput } from './employeeMutations'
 
 const emptyEmployee: EmployeeInput = {
   full_name: '',
@@ -98,6 +98,7 @@ function EmployeeForm({ id, existing }: { id?: string; existing?: Employee }) {
             />
             <TextInput label="Hire date" type="date" value={employee.hire_date} error={errorFor('hire_date')} onChange={(e) => set('hire_date', e.currentTarget.value)} />
             <Group justify="flex-end">
+              {id && existing && <DeleteEmployeeButton id={id} name={existing.full_name} />}
               <Button variant="default" onClick={() => navigate('/employees')}>
                 Cancel
               </Button>
@@ -118,4 +119,35 @@ function fieldErrors(error: Error | null): Partial<Record<keyof EmployeeInput, s
     return error.body.errors as Partial<Record<keyof EmployeeInput, string[]>>
   }
   return {}
+}
+
+function DeleteEmployeeButton({ id, name }: { id: string; name: string }) {
+  const navigate = useNavigate()
+  const remove = useDeleteEmployee(id)
+  const [confirming, setConfirming] = useState(false)
+
+  return (
+    <>
+      <Button color="red" variant="subtle" mr="auto" onClick={() => setConfirming(true)}>
+        Delete employee
+      </Button>
+      <Modal opened={confirming} onClose={() => setConfirming(false)} title={`Delete ${name}?`} centered>
+        <Stack>
+          <Text size="sm">This permanently removes the employee and their salary record.</Text>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setConfirming(false)}>
+              Cancel
+            </Button>
+            <Button
+              color="red"
+              loading={remove.isPending}
+              onClick={() => remove.mutate(undefined, { onSuccess: () => navigate('/employees') })}
+            >
+              Delete
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </>
+  )
 }

@@ -11,6 +11,15 @@ export type EmployeeInput = {
   hire_date: string
 }
 
+export function useDeleteEmployee(id: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => apiRequest(`/api/v1/employees/${id}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['employees'] }),
+  })
+}
+
 // Saving changes the list and possibly the job titles and departments in
 // use, so both caches are refreshed.
 export function useSaveEmployee(id?: string) {
