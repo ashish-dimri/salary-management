@@ -5,6 +5,19 @@ class EmployeeSearch
   # Request parameter => column it filters on with an exact match.
   FILTERS = { country: :country_code, department: :department, job_title: :job_title }.freeze
 
+  # Only these columns can be sorted on; anything else falls back to name.
+  # Salary sorts by USD equivalent: local amounts in different currencies
+  # are not comparable (2,500,000 INR is less than 150,000 USD).
+  SORTABLE = {
+    "full_name" => "employees.full_name",
+    "job_title" => "employees.job_title",
+    "department" => "employees.department",
+    "country" => "employees.country_code",
+    "hire_date" => "employees.hire_date",
+    "salary" => "employees.salary * countries.usd_rate"
+  }.freeze
+  DEFAULT_SORT = "full_name"
+
   Result = Data.define(:records, :total, :page, :per_page)
 
   def initialize(params = {})
@@ -12,9 +25,9 @@ class EmployeeSearch
   end
 
   def call
-    scope = apply_filters(Employee.all)
+    scope = apply_filters(Employee.joins(:country))
     scope = apply_text_search(scope) if params[:q].present?
-    records = scope.order(:full_name, :id).limit(DEFAULT_PER_PAGE)
+    records = scope.order(Arel.sql(sort_column), :id).limit(DEFAULT_PER_PAGE)
 
     Result.new(records: records.to_a, total: scope.count, page: 1, per_page: DEFAULT_PER_PAGE)
   end
@@ -22,6 +35,10 @@ class EmployeeSearch
   private
 
   attr_reader :params
+
+  def sort_column
+    SORTABLE.fetch(params[:sort].to_s, SORTABLE.fetch(DEFAULT_SORT))
+  end
 
   def apply_filters(scope)
     FILTERS.reduce(scope) do |filtered, (param, column)|
