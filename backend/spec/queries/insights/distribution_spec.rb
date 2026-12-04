@@ -60,4 +60,8 @@ RSpec.describe Insights::Distribution do
       expect(described_class.new.call).to eq(currency_code: "USD", bands: [])
     end
   end
+
+  it "raises not found for an unknown country" do
+    expect { described_class.new(country: "ZZ") }.to raise_error(ActiveRecord::RecordNotFound)
+  end
 end
