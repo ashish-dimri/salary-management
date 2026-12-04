@@ -1,0 +1,69 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { Route, Routes } from 'react-router'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { renderWithProviders } from '../test/render'
+import { server } from '../test/server'
+import { EmployeeFormPage } from './EmployeeFormPage'
+
+const lookups = {
+  countries: [
+    { code: 'IN', name: 'India', currency_code: 'INR', usd_rate: 0.012, rate_as_of: '2026-01-01' },
+    { code: 'US', name: 'United States', currency_code: 'USD', usd_rate: 1, rate_as_of: '2026-01-01' },
+  ],
+  departments: ['Engineering'],
+  job_titles: ['Software Engineer'],
+}
+
+function renderForm(route: string) {
+  return renderWithProviders(
+    <Routes>
+      <Route path="/employees/new" element={<EmployeeFormPage />} />
+      <Route path="/employees/:id/edit" element={<EmployeeFormPage />} />
+      <Route path="/employees" element={<h1>Employee list</h1>} />
+    </Routes>,
+    { route },
+  )
+}
+
+describe('EmployeeFormPage', () => {
+  beforeEach(() => {
+    server.use(http.get('*/api/v1/lookups', () => HttpResponse.json({ data: lookups })))
+  })
+
+  it('adds an employee and returns to the list', async () => {
+    let created: unknown
+    server.use(
+      http.post('*/api/v1/employees', async ({ request }) => {
+        created = await request.json()
+        return HttpResponse.json({ data: { id: 7 } }, { status: 201 })
+      }),
+    )
+    const user = userEvent.setup()
+
+    renderForm('/employees/new')
+    await user.type(await screen.findByLabelText('Full name'), 'Asha Rao')
+    await user.type(screen.getByLabelText('Email'), 'asha@acme.test')
+    await user.type(screen.getByRole('combobox', { name: 'Job title' }), 'Software Engineer')
+    await user.type(screen.getByRole('combobox', { name: 'Department' }), 'Engineering')
+    await user.click(screen.getByRole('combobox', { name: 'Country' }))
+    await user.click(await screen.findByRole('option', { name: 'India' }))
+    await user.type(screen.getByLabelText(/Annual salary/), '2500000')
+    await user.type(screen.getByLabelText('Hire date'), '2022-04-01')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByRole('heading', { name: 'Employee list' })).toBeInTheDocument()
+    expect(created).toEqual({
+      employee: {
+        full_name: 'Asha Rao',
+        email: 'asha@acme.test',
+        job_title: 'Software Engineer',
+        department: 'Engineering',
+        country_code: 'IN',
+        salary: 2500000,
+        hire_date: '2022-04-01',
+      },
+    })
+  })
+})
