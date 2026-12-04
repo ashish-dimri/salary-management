@@ -34,6 +34,11 @@ module Api
         end
       end
 
+      def destroy
+        find_employee.destroy!
+        head :no_content
+      end
+
       private
 
       def employee_params
