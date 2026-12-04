@@ -5,9 +5,10 @@ module Insights
     COLUMNS = {
       department: "employees.department",
       headcount: "COUNT(*)",
-      payroll_usd: "SUM(#{Sql::USD_SALARY})"
+      payroll_usd: "SUM(#{Sql::USD_SALARY})",
+      avg_salary_usd: "AVG(#{Sql::USD_SALARY})"
     }.freeze
-    MONEY = %i[payroll_usd].freeze
+    MONEY = %i[payroll_usd avg_salary_usd].freeze
 
     def call
       Employee.joins(:country)
