@@ -18,19 +18,10 @@ module Insights
 
     private
 
-    def bands(min, max)
-      return [] if min.nil?
-
-      # WIDTH_BUCKET needs distinct bounds; one salary value means one band.
-      return [ { min: min.to_f.round(2), max: max.to_f.round(2), headcount: scope.count } ] if min == max
-
-      build_bands(min.to_d, max.to_d, band_counts(scope, expression, min, max))
-    end
-
     attr_reader :country
 
     def scope
-      country ? Employee.joins(:country).where(country_code: country.code) : Employee.joins(:country)
+      @scope ||= country ? Employee.joins(:country).where(country_code: country.code) : Employee.joins(:country)
     end
 
     def expression
@@ -41,9 +32,18 @@ module Insights
       country ? country.currency_code : "USD"
     end
 
+    def bands(min, max)
+      return [] if min.nil?
+
+      # WIDTH_BUCKET needs distinct bounds; one salary value means one band.
+      return [ { min: min.to_f.round(2), max: max.to_f.round(2), headcount: scope.count } ] if min == max
+
+      build_bands(min.to_d, max.to_d, band_counts(min, max))
+    end
+
     # WIDTH_BUCKET puts a value equal to the upper bound into an overflow
     # bucket (BAND_COUNT + 1); LEAST folds it into the top band.
-    def band_counts(scope, expression, min, max)
+    def band_counts(min, max)
       bucket = Employee.sanitize_sql_array(
         [ "LEAST(WIDTH_BUCKET(#{expression}, ?, ?, ?), ?)", min, max, BAND_COUNT, BAND_COUNT ]
       )
