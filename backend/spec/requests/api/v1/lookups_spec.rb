@@ -8,6 +8,18 @@ RSpec.describe "Lookups API", type: :request do
   end
 
   describe "GET /api/v1/lookups" do
+    it "lists the distinct departments and job titles in use, alphabetically" do
+      india = Country.find("IN")
+      create(:employee, country: india, department: "Sales", job_title: "Account Executive")
+      create(:employee, country: india, department: "Engineering", job_title: "Software Engineer")
+      create(:employee, country: india, department: "Engineering", job_title: "QA Engineer")
+
+      get "/api/v1/lookups"
+
+      expect(json["data"]["departments"]).to eq([ "Engineering", "Sales" ])
+      expect(json["data"]["job_titles"]).to eq([ "Account Executive", "QA Engineer", "Software Engineer" ])
+    end
+
     it "lists countries by name with currency and the fixed rate's date" do
       get "/api/v1/lookups"
 
