@@ -39,5 +39,11 @@ RSpec.describe Employee do
     it "rejects a non-positive salary even when validations are skipped" do
       expect { employee.update_column(:salary, 0) }.to raise_error(ActiveRecord::CheckViolation)
     end
+
+    it "rejects a duplicate email in different case even when validations are skipped" do
+      create(:employee, email: "asha@acme.test")
+
+      expect { employee.update_column(:email, "ASHA@acme.test") }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
   end
 end
