@@ -45,5 +45,9 @@ RSpec.describe Employee do
 
       expect { employee.update_column(:email, "ASHA@acme.test") }.to raise_error(ActiveRecord::RecordNotUnique)
     end
+
+    it "rejects an unknown country even when validations are skipped" do
+      expect { employee.update_column(:country_code, "ZZ") }.to raise_error(ActiveRecord::InvalidForeignKey)
+    end
   end
 end
