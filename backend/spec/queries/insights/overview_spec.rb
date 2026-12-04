@@ -1,0 +1,21 @@
+require "rails_helper"
+
+RSpec.describe Insights::Overview do
+  let(:india) { create(:country, code: "IN", currency_code: "INR", usd_rate: BigDecimal("0.012")) }
+  let(:usa) { create(:country, code: "US", name: "United States", currency_code: "USD", usd_rate: BigDecimal("1")) }
+
+  context "with employees in several currencies" do
+    before do
+      create(:employee, country: india, salary: 2_500_000) # 30,000 USD
+      create(:employee, country: usa, salary: 150_000)
+      create(:employee, country: usa, salary: 90_000)
+    end
+
+    it "reports headcount and total annual payroll in USD" do
+      result = described_class.new.call
+
+      expect(result[:headcount]).to eq(3)
+      expect(result[:total_payroll_usd]).to eq(270_000.0)
+    end
+  end
+end
