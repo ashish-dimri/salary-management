@@ -35,4 +35,11 @@ RSpec.describe Insights::EmployeeSummary do
       avg_salary: 2_500_000.0, median_salary: 2_500_000.0, min_salary: 2_500_000.0, max_salary: 2_500_000.0
     )
   end
+
+  it "reports no salary figures when nobody matches, rather than zero" do
+    expect(summary(q: "nobody")).to eq(
+      currency_code: "USD", headcount: 0,
+      avg_salary: nil, median_salary: nil, min_salary: nil, max_salary: nil
+    )
+  end
 end
