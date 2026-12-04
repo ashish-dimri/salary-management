@@ -22,5 +22,10 @@ RSpec.describe Insights::Distribution do
       expect(band(result, 5)).to eq(min: 55_000.0, max: 64_000.0, headcount: 1)
       expect(band(result, 2)).to eq(min: 28_000.0, max: 37_000.0, headcount: 0)
     end
+
+    it "counts the highest salary in the top band, so no one is left out" do
+      expect(band(result, 9)).to eq(min: 91_000.0, max: 100_000.0, headcount: 1)
+      expect(result[:bands].sum { |b| b[:headcount] }).to eq(4)
+    end
   end
 end
