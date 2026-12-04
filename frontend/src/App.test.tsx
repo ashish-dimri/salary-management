@@ -96,3 +96,21 @@ describe('Signing out', () => {
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   })
 })
+
+describe('Routing', () => {
+  it('opens the employees page from the root URL', async () => {
+    signedIn()
+
+    renderWithProviders(<App />, { route: '/' })
+
+    expect(await screen.findByRole('heading', { name: 'Employees' })).toBeInTheDocument()
+  })
+
+  it('sends an already signed-in user from the sign-in page to the app', async () => {
+    signedIn()
+
+    renderWithProviders(<App />, { route: '/sign-in' })
+
+    expect(await screen.findByRole('heading', { name: 'Employees' })).toBeInTheDocument()
+  })
+})
