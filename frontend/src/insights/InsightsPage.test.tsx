@@ -31,11 +31,14 @@ const indiaJobTitles = {
   ],
 }
 
+const engineering = { department: 'Engineering', headcount: 3_500, payroll_usd: 350_000_000, avg_salary_usd: 100_000 }
+
 describe('InsightsPage', () => {
   beforeEach(() => {
     server.use(
       http.get('*/api/v1/insights/overview', () => HttpResponse.json({ data: overview })),
       http.get('*/api/v1/insights/countries', () => HttpResponse.json({ data: [india] })),
+      http.get('*/api/v1/insights/departments', () => HttpResponse.json({ data: [engineering] })),
     )
   })
 
@@ -76,5 +79,14 @@ describe('InsightsPage', () => {
     expect(within(row).getByText('₹900,000')).toBeInTheDocument()
     expect(within(row).getByText('₹2,700,000')).toBeInTheDocument()
     expect(within(row).getByText('₹6,000,000')).toBeInTheDocument()
+  })
+
+  it('shows headcount and payroll by department in USD', async () => {
+    renderWithProviders(<InsightsPage />, { route: '/insights' })
+
+    const row = (await screen.findByText('Engineering')).closest('tr')!
+    expect(within(row).getByText('3,500')).toBeInTheDocument()
+    expect(within(row).getByText('$350,000,000')).toBeInTheDocument()
+    expect(within(row).getByText('$100,000')).toBeInTheDocument()
   })
 })
