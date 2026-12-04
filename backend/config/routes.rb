@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resources :employees, only: %i[index show create update destroy]
+      resource :lookups, only: :show
 
       scope :insights, controller: :insights, as: :insights do
         get :overview
