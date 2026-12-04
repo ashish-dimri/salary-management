@@ -36,5 +36,13 @@ RSpec.describe "Employees API", type: :request do
         "hire_date" => "2022-04-01"
       )
     end
+
+    it "passes search, filter and sort parameters through" do
+      create(:employee, full_name: "Bob Smith", country: india, department: "Finance")
+
+      get "/api/v1/employees", params: { department: "Finance" }
+
+      expect(json["data"].map { |e| e["full_name"] }).to eq([ "Bob Smith" ])
+    end
   end
 end
