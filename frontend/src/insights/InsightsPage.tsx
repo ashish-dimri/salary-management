@@ -7,6 +7,7 @@ import { useCountryJobTitles, useCountryStats, useDepartmentStats, useDistributi
 import { CountryTable } from './CountryTable'
 import { DepartmentTable } from './DepartmentTable'
 import { DistributionChart } from './DistributionChart'
+import { GroupPay } from './GroupPay'
 import { JobTitleTable } from './JobTitleTable'
 import { StatCard } from './StatCard'
 
@@ -45,6 +46,7 @@ export function InsightsPage() {
           />
         </SimpleGrid>
       )}
+      <GroupPay />
       <Group justify="space-between" align="end">
         <Title order={3}>Salary distribution</Title>
         <Select
