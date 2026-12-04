@@ -45,4 +45,13 @@ RSpec.describe "Employees API", type: :request do
       expect(json["data"].map { |e| e["full_name"] }).to eq([ "Bob Smith" ])
     end
   end
+
+  describe "GET /api/v1/employees/:id" do
+    it "returns the employee" do
+      get "/api/v1/employees/#{asha.id}"
+
+      expect(response).to have_http_status(:ok)
+      expect(json["data"]["email"]).to eq("asha@acme.test")
+    end
+  end
 end
