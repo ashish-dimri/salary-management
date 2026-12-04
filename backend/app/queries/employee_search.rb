@@ -2,6 +2,9 @@
 class EmployeeSearch
   DEFAULT_PER_PAGE = 25
 
+  # Request parameter => column it filters on with an exact match.
+  FILTERS = { country: :country_code, department: :department, job_title: :job_title }.freeze
+
   Result = Data.define(:records, :total, :page, :per_page)
 
   def initialize(params = {})
@@ -9,10 +12,7 @@ class EmployeeSearch
   end
 
   def call
-    scope = Employee.all
-    scope = scope.where(country_code: params[:country]) if params[:country].present?
-    scope = scope.where(department: params[:department]) if params[:department].present?
-    scope = scope.where(job_title: params[:job_title]) if params[:job_title].present?
+    scope = apply_filters(Employee.all)
     scope = apply_text_search(scope) if params[:q].present?
     records = scope.order(:full_name, :id).limit(DEFAULT_PER_PAGE)
 
@@ -22,6 +22,12 @@ class EmployeeSearch
   private
 
   attr_reader :params
+
+  def apply_filters(scope)
+    FILTERS.reduce(scope) do |filtered, (param, column)|
+      params[param].present? ? filtered.where(column => params[param]) : filtered
+    end
+  end
 
   def apply_text_search(scope)
     term = "%#{Employee.sanitize_sql_like(params[:q].strip)}%"
