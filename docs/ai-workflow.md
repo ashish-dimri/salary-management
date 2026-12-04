@@ -25,7 +25,7 @@ These were standing rules for the whole build, not one-off prompts:
 
 ## How I checked the output
 
-- **Tests as the contract.** 130 backend examples and 37 frontend tests, each written to fail before the code existed.
+- **Tests as the contract.** 130 backend examples and 41 frontend tests, written test-first.
 - **Browser walkthroughs** with the full seed after each feature, on my machine and then on the live site. One walkthrough showed the app couldn't answer "what is the average Engineering salary in the US?", which became the "pay for a group" feature, recorded as a requirements change.
 - **Automated gates.** CI runs the tests, linters, Brakeman and bundler-audit on every push, and Render deploys only after CI passes.
 - **Reading the diffs.** Every change was reviewed before it was committed or pushed; anything that rewrote shared history needed my explicit go-ahead.

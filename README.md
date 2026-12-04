@@ -53,7 +53,7 @@ cd backend  && bundle exec rspec && bin/rubocop && bin/brakeman && bin/bundler-a
 cd frontend && npm test && npm run typecheck && npx oxlint src
 ```
 
-The backend has 130 examples (about 1.3 s); the frontend has 37 tests (about 2 s). GitHub Actions runs all of these on every push, and Render deploys `main` only after they pass.
+The backend has 130 examples (about 1.3 s); the frontend has 41 tests (about 2 s). GitHub Actions runs all of these on every push, and Render deploys `main` only after they pass.
 
 ## How it's built
 
