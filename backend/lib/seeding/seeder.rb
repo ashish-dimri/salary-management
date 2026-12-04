@@ -29,7 +29,8 @@ module Seeding
     def seed_hr_user
       return if hr_email.blank? || hr_password.blank?
 
-      User.create!(email_address: hr_email, password: hr_password)
+      user = User.find_or_initialize_by(email_address: hr_email.strip.downcase)
+      user.update!(password: hr_password)
     end
 
     # Bulk insert in batches: one INSERT per 1,000 rows instead of one per
