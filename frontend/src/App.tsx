@@ -3,6 +3,7 @@ import { RequireAuth } from './auth/RequireAuth'
 import { SignInPage } from './auth/SignInPage'
 import { EmployeeFormPage } from './employees/EmployeeFormPage'
 import { EmployeesPage } from './employees/EmployeesPage'
+import { InsightsPage } from './insights/InsightsPage'
 import { AppLayout } from './layout/AppLayout'
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
           <Route path="/employees" element={<EmployeesPage />} />
           <Route path="/employees/new" element={<EmployeeFormPage />} />
           <Route path="/employees/:id/edit" element={<EmployeeFormPage />} />
+          <Route path="/insights" element={<InsightsPage />} />
         </Route>
       </Route>
     </Routes>
