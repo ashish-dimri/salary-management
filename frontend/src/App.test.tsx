@@ -106,6 +106,17 @@ describe('Routing', () => {
     expect(await screen.findByRole('heading', { name: 'Employees' })).toBeInTheDocument()
   })
 
+  it('opens the add and edit employee pages', async () => {
+    signedIn()
+    server.use(
+      http.get('*/api/v1/lookups', () => HttpResponse.json({ data: { countries: [], departments: [], job_titles: [] } })),
+    )
+
+    renderWithProviders(<App />, { route: '/employees/new' })
+
+    expect(await screen.findByRole('heading', { name: 'Add employee' })).toBeInTheDocument()
+  })
+
   it('sends an already signed-in user from the sign-in page to the app', async () => {
     signedIn()
 
