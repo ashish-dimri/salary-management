@@ -10,6 +10,28 @@ describe('apiRequest', () => {
     await expect(apiRequest('/api/v1/lookups')).resolves.toEqual({ data: { countries: [] } })
   })
 
+  it('sends the method and a JSON body', async () => {
+    let received: { method: string; contentType: string | null; body: unknown } | undefined
+    server.use(
+      http.post('*/api/v1/session', async ({ request }) => {
+        received = {
+          method: request.method,
+          contentType: request.headers.get('Content-Type'),
+          body: await request.json(),
+        }
+        return HttpResponse.json({ data: { email_address: 'hr@acme.test' } })
+      }),
+    )
+
+    await apiRequest('/api/v1/session', { method: 'POST', body: { email_address: 'hr@acme.test' } })
+
+    expect(received).toEqual({
+      method: 'POST',
+      contentType: 'application/json',
+      body: { email_address: 'hr@acme.test' },
+    })
+  })
+
   it('throws an ApiError carrying the status and body for error responses', async () => {
     server.use(
       http.get('*/api/v1/employees/1', () => HttpResponse.json({ error: 'Not found' }, { status: 404 })),
