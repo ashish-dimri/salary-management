@@ -28,4 +28,22 @@ RSpec.describe Insights::Distribution do
       expect(result[:bands].sum { |b| b[:headcount] }).to eq(4)
     end
   end
+
+  context "for one country" do
+    let(:india) { create(:country, code: "IN", name: "India", currency_code: "INR", usd_rate: BigDecimal("0.012")) }
+
+    before do
+      create(:employee, country: india, salary: 1_000_000)
+      create(:employee, country: india, salary: 2_000_000)
+      create(:employee, country: usa, salary: 500_000)
+    end
+
+    it "uses that country's employees and local currency" do
+      result = described_class.new(country: "IN").call
+
+      expect(result[:currency_code]).to eq("INR")
+      expect(band(result, 0)).to eq(min: 1_000_000.0, max: 1_100_000.0, headcount: 1)
+      expect(result[:bands].sum { |b| b[:headcount] }).to eq(2)
+    end
+  end
 end
