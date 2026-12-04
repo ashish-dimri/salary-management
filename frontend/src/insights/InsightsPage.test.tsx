@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -143,5 +143,18 @@ describe('InsightsPage', () => {
     renderWithProviders(<InsightsPage />, { route: '/insights' })
 
     expect(await screen.findByText('USD figures use fixed exchange rates as of 1 January 2026.')).toBeInTheDocument()
+  })
+
+  it('closes the job-title breakdown', async () => {
+    server.use(
+      http.get('*/api/v1/insights/countries/IN/job_titles', () => HttpResponse.json({ data: indiaJobTitles })),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<InsightsPage />, { route: '/insights?country=IN' })
+
+    const breakdown = await screen.findByRole('dialog', { name: 'Job titles in India' })
+    await user.click(within(breakdown).getByRole('button', { name: 'Close' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 })
