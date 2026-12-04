@@ -6,9 +6,10 @@ module Seeding
     MAX_TENURE_DAYS = 15 * 365
 
     def initialize(countries:, seed: 42, today: Date.current)
-      @countries = countries
+      @countries = countries.index_by(&:code)
       @random = Random.new(seed)
       @today = today
+      @country_weights = CountryData::HEADCOUNT_WEIGHTS.slice(*@countries.keys)
     end
 
     def generate(count)
@@ -17,7 +18,7 @@ module Seeding
 
     private
 
-    attr_reader :countries, :random, :today
+    attr_reader :countries, :random, :today, :country_weights
 
     def build(index)
       first = CountryData::FIRST_NAMES.sample(random: random)
@@ -29,10 +30,20 @@ module Seeding
         email: "#{first}.#{last}.#{index + 1}@acme.example".downcase,
         job_title: job_title,
         department: role[:department],
-        country_code: countries.sample(random: random).code,
+        country_code: weighted_pick(country_weights),
         salary: random.rand(role[:min_usd]..role[:max_usd]),
         hire_date: today - random.rand(0..MAX_TENURE_DAYS)
       }
+    end
+
+    # Picks a key in proportion to its weight.
+    def weighted_pick(weights)
+      target = random.rand(weights.values.sum)
+      weights.each do |key, weight|
+        return key if target < weight
+
+        target -= weight
+      end
     end
   end
 end

@@ -17,6 +17,12 @@ module Seeding
       { code: "BR", name: "Brazil",         currency_code: "BRL", usd_rate: "0.18" }
     ].map { |attrs| attrs.merge(usd_rate: BigDecimal(attrs[:usd_rate]), rate_as_of: RATE_AS_OF) }.freeze
 
+    # Share of headcount per country (weights, not percentages).
+    HEADCOUNT_WEIGHTS = {
+      "US" => 25, "IN" => 25, "GB" => 10, "DE" => 8, "CA" => 7,
+      "FR" => 5, "AU" => 5, "SG" => 5, "JP" => 5, "BR" => 5
+    }.freeze
+
     # US-market annual base salary range per role.
     JOB_TITLES = {
       "Software Engineer"        => { department: "Engineering",      min_usd: 100_000, max_usd: 160_000 },
