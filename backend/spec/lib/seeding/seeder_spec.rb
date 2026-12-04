@@ -52,5 +52,11 @@ RSpec.describe Seeding::Seeder do
 
       expect(User.find_by(email_address: "hr@acme.test")&.authenticate("a long secret phrase")).to be_truthy
     end
+
+    it "skips the HR user when no credentials are provided" do
+      seed_with(email: nil, password: nil)
+
+      expect(User.count).to eq(0)
+    end
   end
 end
