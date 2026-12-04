@@ -29,7 +29,8 @@ export function useDeleteEmployee(id: string) {
 }
 
 // Saving changes the list and possibly the job titles and departments in
-// use, so both caches are refreshed.
+// use, so both caches are refreshed. The refresh runs in the background:
+// the save is done once the API accepts it, so the user isn't kept waiting.
 export function useSaveEmployee(id?: string) {
   const queryClient = useQueryClient()
 
@@ -39,10 +40,9 @@ export function useSaveEmployee(id?: string) {
         method: id ? 'PATCH' : 'POST',
         body: { employee },
       }),
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['employees'] }),
-        queryClient.invalidateQueries({ queryKey: ['lookups'] }),
-      ]),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['employees'] })
+      void queryClient.invalidateQueries({ queryKey: ['lookups'] })
+    },
   })
 }
