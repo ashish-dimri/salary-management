@@ -10,4 +10,10 @@ RSpec.describe Seeding::Seeder do
 
     expect(Country.pluck(:code)).to match_array(Seeding::CountryData::COUNTRIES.map { |c| c[:code] })
   end
+
+  it "inserts the requested number of employees" do
+    seed!(count: 120)
+
+    expect(Employee.count).to eq(120)
+  end
 end
