@@ -73,4 +73,12 @@ RSpec.describe Employee do
       expect(employee.salary_in_usd).to eq(BigDecimal("30000.00"))
     end
   end
+
+  describe "#currency_code" do
+    it "is the currency of the employee's country" do
+      employee = build(:employee, country: build(:country, currency_code: "INR"))
+
+      expect(employee.currency_code).to eq("INR")
+    end
+  end
 end
