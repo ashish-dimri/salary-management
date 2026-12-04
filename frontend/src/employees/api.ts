@@ -22,3 +22,28 @@ export function useEmployees(query: EmployeeQuery) {
     placeholderData: keepPreviousData,
   })
 }
+
+export type PaySummary = {
+  currency_code: string
+  headcount: number
+  avg_salary: number | null
+  median_salary: number | null
+  min_salary: number | null
+  max_salary: number | null
+}
+
+// Only the parameters that choose employees; sorting and paging don't
+// change the summary, so they don't trigger a new request.
+const SUMMARY_FILTERS = ['q', 'country', 'department', 'job_title']
+
+export function usePaySummary(query: EmployeeQuery) {
+  const filters = Object.fromEntries(Object.entries(query).filter(([key]) => SUMMARY_FILTERS.includes(key)))
+  const search = new URLSearchParams(filters).toString()
+
+  return useQuery({
+    queryKey: ['employees', 'summary', filters],
+    queryFn: async () =>
+      (await apiRequest<{ data: PaySummary }>(`/api/v1/insights/summary${search ? `?${search}` : ''}`)).data,
+    placeholderData: keepPreviousData,
+  })
+}
