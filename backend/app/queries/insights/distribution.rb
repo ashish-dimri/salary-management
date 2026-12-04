@@ -12,12 +12,18 @@ module Insights
 
     def call
       min, max = scope.pick(Arel.sql("MIN(#{expression})"), Arel.sql("MAX(#{expression})"))
-      counts = band_counts(scope, expression, min, max)
 
-      { currency_code: currency_code, bands: build_bands(min.to_d, max.to_d, counts) }
+      { currency_code: currency_code, bands: bands(min, max) }
     end
 
     private
+
+    def bands(min, max)
+      # WIDTH_BUCKET needs distinct bounds; one salary value means one band.
+      return [ { min: min.to_f.round(2), max: max.to_f.round(2), headcount: scope.count } ] if min == max
+
+      build_bands(min.to_d, max.to_d, band_counts(scope, expression, min, max))
+    end
 
     attr_reader :country
 
