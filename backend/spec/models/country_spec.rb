@@ -21,5 +21,10 @@ RSpec.describe Country do
     it "requires a name" do
       expect(build(:country, name: " ")).not_to be_valid
     end
+
+    it "requires a three-letter ISO currency code" do
+      expect(build(:country, currency_code: nil)).not_to be_valid
+      expect(build(:country, currency_code: "RUPEE")).not_to be_valid
+    end
   end
 end
