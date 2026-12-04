@@ -1,13 +1,25 @@
-import { Stack, Table, Text, Title } from '@mantine/core'
+import { Group, Pagination, Stack, Table, Text, Title } from '@mantine/core'
+import { useSearchParams } from 'react-router'
 import { formatMoney } from '../lib/format'
 import { useEmployees } from './api'
 
 export function EmployeesPage() {
-  const { data } = useEmployees({})
+  // List state lives in the URL, so a filtered view can be bookmarked,
+  // shared, and survives a refresh or the back button.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const query = Object.fromEntries(searchParams)
+  const { data } = useEmployees(query)
+
+  const total = data?.meta.total ?? 0
+  const pageCount = data ? Math.ceil(total / data.meta.per_page) : 0
+  const goToPage = (page: number) => setSearchParams({ ...query, page: String(page) })
 
   return (
     <Stack>
-      <Title order={2}>Employees</Title>
+      <Group justify="space-between">
+        <Title order={2}>Employees</Title>
+        <Text c="dimmed">{total.toLocaleString('en-US')} employees</Text>
+      </Group>
       <Table.ScrollContainer minWidth={900}>
         <Table striped highlightOnHover>
           <Table.Thead>
@@ -41,6 +53,7 @@ export function EmployeesPage() {
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
+      {pageCount > 1 && <Pagination total={pageCount} value={data?.meta.page ?? 1} onChange={goToPage} />}
     </Stack>
   )
 }
