@@ -21,6 +21,6 @@ class EmployeeSearch
   attr_reader :params
 
   def apply_text_search(scope)
-    scope.where("employees.full_name ILIKE :term", term: "%#{params[:q].strip}%")
+    scope.where("employees.full_name ILIKE :term OR employees.email ILIKE :term", term: "%#{params[:q].strip}%")
   end
 end
